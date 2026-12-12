@@ -355,7 +355,8 @@ const SFX={shoot:()=>tone(560,.06,'square',.03,200),mg:()=>tone(760,.04,'square'
 
 // music: an original, driving chiptune war march. A and B sections, pumping octave bass, brass stabs,
 // hats, crashes and a 16th-note arp; faster and heavier while a boss is up
-let mg=null,mus=null,musOn=true;try{musOn=localStorage.getItem('bugrun-music')!=='off'}catch(e){}
+let mg=null,mus=null,musOn=true;
+function ensureMG(){if(!ac)return false;if(!mg){mg=ac.createGain();mg.gain.value=.16;const c=ac.createDynamicsCompressor();mg.connect(c);c.connect(ac.destination)}return true}try{musOn=localStorage.getItem('bugrun-music')!=='off'}catch(e){}
 const NF=n=>440*2**((n-69)/12),NN={C:0,'C#':1,D:2,Eb:3,E:4,F:5,'F#':6,G:7,Ab:8,A:9,Bb:10,B:11};
 const mi=s=>{const m=s.match(/^([A-G][#b]?)(\d)$/);return 12*(+m[2]+1)+NN[m[1]]};
 function seq(l){const a=[];let i=0;l.forEach(s=>{const[n,d]=s.split(' ');if(n!=='-')a[i]={n:mi(n),l:+d};i+=+d});return a}
@@ -393,14 +394,14 @@ function stepJ(i,t,sb){const bar=i>>4,s=i&15,sec=bar>>3,ch=JC[JP[bar]],r=ch[0]-2
  if(s===4||s===12)ch.forEach(n=>{osc('sawtooth',NF(n-12),t,sb*1.4,.03,1800);osc('square',NF(n-12),t,sb*1.4,.012,1400)});
  const m=(sec?JB:JA)[i&127];if(m){const d=m.l*sb*.88,f=NF(m.n);osc('sawtooth',f,t,d,.055,2600);osc('sawtooth',f*1.005,t,d,.04,2100);osc('square',f/2,t,d,.016,1100);if(sec)whistle(f*2,t,d)}}
 // the soundtrack: music.m4a next to the page if it's there, otherwise the built-in chiptune
-const TRK=new Audio();TRK.loop=true;TRK.preload='auto';TRK.volume=.55;let trkOK=false;
+const TRK=new Audio();TRK.loop=true;TRK.preload='auto';TRK.volume=.2;let trkOK=false;
 TRK.addEventListener('canplay',()=>{trkOK=true},{once:true});TRK.addEventListener('error',()=>{trkOK=false});TRK.src='music.m4a';let trkUnl=false;
 function trkUnlock(){if(trkUnl||!trkOK)return;trkUnl=true;TRK.muted=true;TRK.play().then(()=>{if(!(mus&&mus.trk))TRK.pause();TRK.muted=false}).catch(()=>{trkUnl=false;TRK.muted=false})}
-function musStart(){if(!musOn||mus)return;if(trkOK){mus={trk:1};TRK.play().catch(()=>{mus=null});return}if(!ac)return;if(!mg){mg=ac.createGain();mg.gain.value=.3;const c=ac.createDynamicsCompressor();mg.connect(c);c.connect(ac.destination)}mus={i:0,next:ac.currentTime+.08,boss:false}}
+function musStart(){if(!musOn||mus)return;if(trkOK){mus={trk:1};TRK.play().catch(()=>{mus=null});return}if(!ac)return;ensureMG();mus={i:0,next:ac.currentTime+.08,boss:false}}
 function musStop(){if(mus&&mus.trk)TRK.pause();mus=null}
 function musRewind(){try{TRK.currentTime=0}catch(e){}}
 setInterval(()=>{if(!mus||mus.trk||!ac)return;const sb=60/(mus.boss?170:132)/4;while(mus.next<ac.currentTime+.15){mus.boss?step(mus.i,mus.next,sb,true):stepJ(mus.i,mus.next,sb);mus.i=(mus.i+1)%256;mus.next+=sb}},25);
-function sadJingle(){if(!ac||!musOn)return;if(!mg){musStart();musStop()}const t=ac.currentTime+.05;[['A4',0],['F4',.3],['D4',.6],['C#4',.9],['D4',1.3]].forEach(([n,o],k)=>osc('sawtooth',NF(mi(n)),t+o,k===4?1:.28,.06,1500));kick(t+1.3)}
+function sadJingle(){if(!ac||!musOn)return;if(!ensureMG())return;const t=ac.currentTime+.05;[['A4',0],['F4',.3],['D4',.6],['C#4',.9],['D4',1.3]].forEach(([n,o],k)=>osc('sawtooth',NF(mi(n)),t+o,k===4?1:.28,.06,1500));kick(t+1.3)}
 const bm=document.getElementById('bm');const mlab=()=>bm.textContent='Music: '+(musOn?'on':'off');mlab();
 function toggleMusic(){musOn=!musOn;try{localStorage.setItem('bugrun-music',musOn?'on':'off')}catch(e){}if(!musOn)musStop();mlab()}
 bm.addEventListener('click',()=>{au();toggleMusic()});
@@ -418,7 +419,7 @@ document.addEventListener('fullscreenchange',onFsChange);document.addEventListen
 bs.addEventListener('click',()=>{document.body.classList.contains('fs')?exitFS():enterFS()});
 
 
-function fanfare(){if(!ac||!musOn)return;if(!mg){musStart();musStop()}const t=ac.currentTime+.05;[['F4',0,.15],['Bb4',.15,.15],['D5',.3,.15],['F5',.45,.5],['D5',1,.15],['F5',1.15,1]].forEach(([n,o,d])=>{osc('sawtooth',NF(mi(n)),t+o,d,.07,2600);osc('square',NF(mi(n)-12),t+o,d,.03,1200)});[0,.45,1.15].forEach(o=>{kick(t+o);crash(t+o)})}
+function fanfare(){if(!ac||!musOn)return;if(!ensureMG())return;const t=ac.currentTime+.05;[['F4',0,.15],['Bb4',.15,.15],['D5',.3,.15],['F5',.45,.5],['D5',1,.15],['F5',1.15,1]].forEach(([n,o,d])=>{osc('sawtooth',NF(mi(n)),t+o,d,.07,2600);osc('square',NF(mi(n)-12),t+o,d,.03,1200)});[0,.45,1.15].forEach(o=>{kick(t+o);crash(t+o)})}
 // generic chunks + splats + flag
 const GIB=[bake(12,4,g=>ln(g,'#8a3e1a',2.4,1.5,2,10.5,2)),bake(12,6,g=>{ln(g,'#8a3e1a',2.2,1.5,4.5,6,1.5);ln(g,'#e9dcc0',1.6,6,1.5,10.5,4.5)}),
  bake(10,8,g=>{el(g,5,4,4,3,'#8a3e1a');el(g,4,3,2.5,1.2,'#c0602a')}),bake(8,8,g=>{el(g,4,4,3,3,'#5a2814');rc(g,'#c0602a',2,2,2,1)}),
@@ -490,10 +491,10 @@ const pbox=()=>({x:PX,y:S.p.y+5,w:14,h:40});
 
 function addBug(t,o){const B=BUGS[t==='fd'?'fl':t],e=Object.assign({t,w:B.w,h:B.h,hit:0,an:rnd(0,8),m:0,kb:0,vy:0,air:0,mx:o.hp},o);S.en.push(e);return e}
 function spawn(){const s=S,d=s.d+150*(s.mission-1),r=Math.random(),gy=gAt(s.scroll+W+40);
- if(d>120&&r<.18)return addBug('br',{x:W+6,y:gy-66,hp:16,v:22,score:80});
- if(d>50&&r<.42){const back=d>180&&Math.random()<.4;addBug('fl',back?{x:-70,y:G-150,by:G-rnd(115,145),hp:4,v:60,score:30,ph:rnd(0,6),back:1,turn:rnd(280,360)}:{x:W+6,y:G-130,by:G-rnd(110,140),hp:4,v:60,score:30,ph:rnd(0,6)});return}
- if(d>80&&r<.58){const bx=rnd(240,380),sg=segAt(s.scroll+bx);if(sg&&!sg.acid&&!sg.void){s.bur.push({x:bx,t:1.1});return}}
- const n=d>150&&Math.random()<.35?2:1;for(let i=0;i<n;i++)addBug('cr',{x:W+6+i*60,y:gy-41,hp:5,v:rnd(35,75),score:20,pn:d>60&&Math.random()<.4})}
+ if(d>300&&r<.16)return addBug('br',{x:W+6,y:gy-66,hp:16,v:22,score:80});
+ if(d>150&&r<.38){const back=d>450&&Math.random()<.3;addBug('fl',back?{x:-70,y:G-150,by:G-rnd(115,145),hp:4,v:60,score:30,ph:rnd(0,6),back:1,turn:rnd(280,360)}:{x:W+6,y:G-130,by:G-rnd(110,140),hp:4,v:60,score:30,ph:rnd(0,6)});return}
+ if(d>350&&r<.5){const bx=rnd(300,420),sg=segAt(s.scroll+bx);if(sg&&!sg.acid&&!sg.void){s.bur.push({x:bx,t:2});return}}
+ const n=d>250&&Math.random()<.35?2:1;for(let i=0;i<n;i++)addBug('cr',{x:W+6+i*60,y:gy-41,hp:d<150?3:5,v:rnd(35,75)*(d<150?.7:1),score:20,pn:d>200&&Math.random()<.4})}
 
 function update(dt){const s=S,p=s.p;
  genWorld();
@@ -545,7 +546,7 @@ function update(dt){const s=S,p=s.p;
    if(tx!==undefined){const ox=dr.x+20,oy=dr.y+8,dx=tx-ox,dy=ty-oy,m=Math.hypot(dx,dy)||1;s.bl.push({x:ox,y:oy,vx:dx/m*700,vy:dy/m*700,dr:1});dr.cd=.2;tone(1200,.03,'square',.015,600)}}
   if(dr.t<=0){s.drone=null;say('DRONE GONE',1.2)}}
  // spawning
- if(!s.boss&&!s.warn&&!s.end){s.sp-=t;if(s.sp<=0){spawn();s.sp=Math.max(.8,1.9-s.d/1500-.1*(s.mission-1))*rnd(.7,1.3)}
+ if(!s.boss&&!s.warn&&!s.end){s.sp-=t;if(s.sp<=0){spawn();s.sp=Math.max(.85,3-s.d/350-.15*(s.mission-1))*rnd(.8,1.2)}
   if(!s.bossDone&&s.d>=s.nextBoss){s.warn=2.6;tone(300,.4,'sawtooth',.05,150)}}
  if(s.warn>0){s.warn-=t;if(s.warn<=0){s.warn=0;const hp=80+40*s.bossN;s.boss={x:W+20,y:G-114,hp,mx:hp,t:0,hit:0,st:'idle',at:2,lift:0,open:false,oc:3};say('SHOOT THE GLOWING SPOTS!',3)}}
  if(!s.end){s.podT-=t;if(s.podT<=0){s.podT=rnd(16,24);s.pods.push({x:rnd(330,420),y:-40,vy:420,type:Math.random()<.7?'mg':'rk',land:0})}}
@@ -700,8 +701,8 @@ function over(){shade();txt('TROOPER DOWN',W/2,62,'#ff4a3a','center',24);txt('SC
 
 function frame(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;
  if(state==='play'&&!S.code){if(!mus)musStart();if(mus)mus.boss=!!(S.boss&&!S.boss.dead)}else if(mus)musStop();
- if(state==='play')update(dt);else if(state==='title'){S.scroll+=90*dt;S.t+=dt;bgUpdate(dt)}else if(state==='over'){S.overT+=dt;S.t+=dt*.3;parts(dt);S.shake=Math.max(0,S.shake-dt)}
- draw();requestAnimationFrame(frame)}
+ try{if(state==='play')update(dt);else if(state==='title'){S.scroll+=90*dt;S.t+=dt;bgUpdate(dt)}else if(state==='over'){S.overT+=dt;S.t+=dt*.3;parts(dt);S.shake=Math.max(0,S.shake-dt)}
+ draw()}catch(err){console.error(err)}requestAnimationFrame(frame)}
 // input
 const KD={arrowup:'U',w:'U',arrowdown:'D',s:'D',arrowleft:'L',a:'L',arrowright:'R',d:'R'};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(e.repeat)return;au();trkUnlock();if(k==='m'){toggleMusic();return}
