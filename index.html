@@ -58,11 +58,13 @@ dt{font-weight:700;color:#fff}dd{margin:0;color:var(--dim)}
 .code{font-size:20px;letter-spacing:4px;color:#ffd23a;white-space:nowrap}
 @media(max-width:600px){h1{font-size:22px}button{font-size:10px;min-height:72px}}
 @media(prefers-reduced-motion:reduce){button.on{transform:none}}
-#bf{position:relative;overflow:hidden}#bf .knob{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.6);transform:translate(var(--jx,0px),var(--jy,0px));pointer-events:none}
+#bf{position:relative;overflow:hidden}#bf .knob{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.6);transform:translate(var(--jx,0px),var(--jy,0px));pointer-events:none;opacity:0}#bf.on .knob{opacity:1}
+#inst{text-align:center;margin:4px auto 10px;max-width:960px}#inst button{min-height:40px;padding:0 18px;font-size:10px;background:#2e6b4f}#insth{font:13px/1.5 system-ui,sans-serif;color:#f4e6c8;background:#2a1d16;border-radius:8px;padding:10px 14px;margin:8px auto 0;max-width:520px}
 </style>
 </head>
 <body>
 <header><h1>Bug Run</h1><p>Keep running. Jump, shoot, squash the bugs, call in help from orbit.</p></header>
+<div id="inst" hidden><button id="bi">📲 Install as app</button><p id="insth" hidden></p></div>
 <div class="cab">
 <div class="lp"><button id="bm" class="sm">Music: on</button><button id="bj" data-a="jump">Jump<small>Space / W</small></button><button id="br" data-a="rk">Rocket<small>E</small></button></div>
 <canvas id="c" width="480" height="270" aria-label="Bug Run game screen"></canvas>
@@ -807,7 +809,7 @@ function update(dt){const s=S,p=s.p;{const A=aimInput();p.aa=A.a;p.neutral=A.n;i
   if(false){hl.w3=1;s.shake=.5;boomS();if(s.bot){say('HEAVY INCOMING! BREAK ITS SHIELD',2.5);addBug('hv',{x:W+10,hp:22,sh:8,v:16,score:100})}else{say('CHARGER INCOMING!',2.5);addBug('br',{x:W+10,hp:20,v:26,score:80})}}
   hl.bar.forEach(b=>{b.x-=s.spd*t});hl.t-=t;hl.bc.hit=(hl.bc.hit||0)-t;
   if(hl.q.length){hl.qt-=t;while(hl.q.length&&hl.qt<=0){const f=hl.q.shift();f[1]();hl.qt=hl.q.length?hl.q[0][0]:0}}
-  else if(!s.en.some(e=>!e.dead&&e.x>-60&&e.x<W+60)){hl.gap-=t;if(hl.gap<=0){if(hl.wave>=3){holdWon();return}hl.wave++;hl.gap=2;loadWave(hl);say('WAVE '+hl.wave+'/3',2);tone(440,.3,'square',.04,660)}}}
+  else if(!s.en.some(e=>!e.dead&&((e.x+e.w>-4&&e.x<W+4)||(e.age||0)<5))){s.en.forEach(e=>{if(!e.dead)e.dead=1});hl.gap-=t;if(hl.gap<=0){if(hl.wave>=3){holdWon();return}hl.wave++;hl.gap=2;loadWave(hl);say('WAVE '+hl.wave+'/3',2);tone(440,.3,'square',.04,660)}}}
  if(!s.end&&s.d>=s.mlen&&s.bossDone){s.end={ph:'run'};say('MAKE FOR THE CLIFF!',2.5)}
  // ending
  const en=s.end;if(en&&en.ph==='plant'){en.p+=t/16;en.sp-=t;en.fs-=t;const mg=en.mg;
@@ -907,7 +909,7 @@ function update(dt){const s=S,p=s.p;{const A=aimInput();p.aa=A.a;p.neutral=A.n;i
   if(e.x<-40)e.dead=1});
  // enemies
  const sbg=s.hold&&s.hold.sb.hp>0?s.hold.sb:null;
- s.en.forEach(e=>{if(e.dead)return;const R=RIG[e.t];e.hit-=t;e.kb=Math.max(0,e.kb-t*260);
+ s.en.forEach(e=>{if(e.dead)return;const R=RIG[e.t];e.hit-=t;e.age=(e.age||0)+t;e.kb=Math.max(0,e.kb-t*260);
   let legs=0;R.legs.forEach(i=>legs+=lost(e.m,i));const lf=R.legs.length?legs/R.legs.length:0,sl=Math.max(.25,1-lf*.85);
   if(e.t==='br'&&!e.ch&&e.x-PX<190){e.ch=1;e.v=130;tone(110,.3,'sawtooth',.04,70)}
   if(e.pn&&!e.air&&!e.emerge&&!(e.lp>0)&&e.x-PX<200&&e.x>PX+40){e.lp=.45;e.pn=0;tone(260,.4,'square',.03,520)}
@@ -916,7 +918,7 @@ function update(dt){const s=S,p=s.p;{const A=aimInput();p.aa=A.a;p.neutral=A.n;i
   let hold=0;const armed=e.gun&&!e.air&&!e.emerge&&e.gun.need.every(i=>!lost(e.m,i));
   if(armed&&!(e.aim>0)&&e.x>PX+90&&e.x<W-12){e.cd-=t;if(e.cd<=0)e.aim=e.gun.w}
   if(e.aim>0){if(!armed||e.x<PX+20)e.aim=0;else{hold=1;e.aim-=t;if(e.aim<=0){e.aim=0;e.cd=rnd(...e.gun.cd);fireFoe(e)}}}
-  if(e.rev&&!e.air&&!e.emerge){const v=e.lp>0?0:e.v*sl;e.x+=(v-s.spd+e.kb)*t;if(e.x>W+150)e.dead=1}
+  if(e.rev&&!e.emerge){const v=e.lp>0?0:e.v*sl;e.x+=(Math.max(v,30)-s.spd-e.kb)*t;if(e.x>W+150||e.x<-140)e.dead=1}
   else if(e.back){e.x+=150*t;e.y=e.by+Math.sin(s.t*4+e.ph)*10;if(e.x>e.turn)e.back=0}
   else{const v=hold?-s.spd*.65:e.lp>0?0:e.leap?e.v:e.v*sl;e.x-=(s.spd+v-e.kb)*t}
   const bc=s.hold&&s.hold.bc.hp>0?s.hold.bc:null;if(bc&&!e.air&&!e.emerge&&e.t!=='fl'&&e.t!=='dr'&&!e.back){const fr=R.hb[0],l=e.x+fr,r=e.x+fr+R.hb[2];let at=0;if(e.rev){if(r>bc.x-2&&l<bc.x+10){e.x=bc.x-2-fr-R.hb[2];at=1}}else if(l<bc.x+24&&r>bc.x+14){e.x=bc.x+24-fr;at=1}
@@ -1129,5 +1131,13 @@ requestAnimationFrame(frame);
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>{const box=document.getElementById('inst'),bi=document.getElementById('bi'),hint=document.getElementById('insth');let ev=null;
+const installed=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(!installed()&&ios)box.hidden=false;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!installed())box.hidden=false});
+addEventListener('appinstalled',()=>{box.hidden=true});
+bi.addEventListener('click',async()=>{if(ev){ev.prompt();try{await ev.userChoice}catch(_){}ev=null;box.hidden=true;return}
+ hint.hidden=false;hint.innerHTML=ios?'In <b>Safari</b>: tap the <b>Share</b> button (the square with an arrow ⬆︎), scroll down and tap <b>Add to Home Screen</b>. Bug Run then opens full screen from its own icon.':'Open your browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.'})}</script>
 </body>
 </html>
