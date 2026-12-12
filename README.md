@@ -1,6 +1,6 @@
 # Bug Run
 
-A pixel-art runner shooter with Punch Quest-level sprite detail. Your drop trooper lands in a drop pod and keeps running across a bug planet. You jump, shoot, stomp bugs, grab machine-gun pods, fire rockets and enter arrow codes to call in orbital strikes, a sentry drone or a resupply. Every 900m a big boss bug turns up, and you have to hit its weak spots.
+A pixel-art runner shooter. Each mission drops you on a bug planet: run, jump ledges, pits and obstacles, blast bugs apart piece by piece, beat the boss, then plant the flag on the cliff.
 
 Play: open `index.html` in a browser, or use the GitHub Pages link for this repo.
 
