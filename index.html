@@ -563,12 +563,17 @@ function stepJ(i,t,sb){const bar=i>>4,s=i&15,sec=bar>>3,ch=JC[JP[bar]],r=ch[0]-2
  if(s===4||s===12)ch.forEach(n=>{osc('sawtooth',NF(n-12),t,sb*1.4,.03,1800);osc('square',NF(n-12),t,sb*1.4,.012,1400)});
  const m=(sec?JB:JA)[i&127];if(m){const d=m.l*sb*.88,f=NF(m.n);osc('sawtooth',f,t,d,.055,2600);osc('sawtooth',f*1.005,t,d,.04,2100);osc('square',f/2,t,d,.016,1100);if(sec)whistle(f*2,t,d)}}
 // the soundtrack: music.m4a next to the page if it's there, otherwise the built-in chiptune
-const TRK=new Audio();TRK.loop=true;TRK.preload='auto';TRK.volume=.2;let trkOK=false;
-TRK.addEventListener('canplay',()=>{trkOK=true},{once:true});TRK.addEventListener('error',()=>{trkOK=false});TRK.src='music.m4a';let trkUnl=false;
-function trkUnlock(){if(trkUnl||!trkOK)return;trkUnl=true;TRK.muted=true;TRK.play().then(()=>{if(!(mus&&mus.trk))TRK.pause();TRK.muted=false}).catch(()=>{trkUnl=false;TRK.muted=false})}
-function musStart(){if(!musOn||mus)return;if(trkOK){mus={trk:1};TRK.play().catch(()=>{mus=null});return}if(!ac)return;ensureMG();mus={i:0,next:ac.currentTime+.08,boss:false}}
+// soundtrack: one of the Suno tracks at random for each new game; the chiptune only if none will load
+const TRKS=['music.m4a','music2.m4a','music3.m4a'];let trkI=-1,trkSt='load',trkT=0;
+const TRK=new Audio();TRK.loop=true;TRK.preload='auto';TRK.volume=.2;
+TRK.addEventListener('canplay',()=>{trkSt='ok'});TRK.addEventListener('error',()=>{trkSt='err'});
+function pickTrack(){let i;do{i=Math.floor(Math.random()*TRKS.length)}while(TRKS.length>1&&i===trkI);trkI=i;trkSt='load';trkT=performance.now();TRK.src=TRKS[i]}
+pickTrack();let trkUnl=false;
+function trkUnlock(){if(trkUnl||trkSt!=='ok')return;trkUnl=true;TRK.muted=true;TRK.play().then(()=>{if(!(mus&&mus.trk))TRK.pause();TRK.muted=false}).catch(()=>{trkUnl=false;TRK.muted=false})}
+function musStart(){if(!musOn||mus)return;if(trkSt==='ok'){mus={trk:1};TRK.play().catch(()=>{mus=null});return}
+ if(trkSt==='load'&&performance.now()-trkT<4000)return;if(!ac)return;ensureMG();mus={i:0,next:ac.currentTime+.08,boss:false}}
 function musStop(){if(mus&&mus.trk)TRK.pause();mus=null}
-function musRewind(){try{TRK.currentTime=0}catch(e){}}
+function musRewind(){if(mus)musStop();pickTrack()}
 setInterval(()=>{if(!mus||mus.trk||!ac)return;const sb=60/(mus.boss?170:132)/4;while(mus.next<ac.currentTime+.15){mus.boss?step(mus.i,mus.next,sb,true):stepJ(mus.i,mus.next,sb);mus.i=(mus.i+1)%256;mus.next+=sb}},25);
 function sadJingle(){if(!ac||!musOn)return;if(!ensureMG())return;const t=ac.currentTime+.05;[['A4',0],['F4',.3],['D4',.6],['C#4',.9],['D4',1.3]].forEach(([n,o],k)=>osc('sawtooth',NF(mi(n)),t+o,k===4?1:.28,.06,1500));kick(t+1.3)}
 const bm=document.getElementById('bm');const mlab=()=>bm.textContent='Music: '+(musOn?'on':'off');mlab();
