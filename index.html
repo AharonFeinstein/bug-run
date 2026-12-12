@@ -81,8 +81,8 @@ dt{font-weight:700;color:#fff}dd{margin:0;color:var(--dim)}
 <dt>Boss</dt><dd>Halfway through: a giant bug or a siege tank. Jump and shoot the glowing spot on its back, or its mouth or front gun when it glows.</dd>
 <dt>Flag</dt><dd>At the end, climb the cliff and hold it while the flag goes in.</dd>
 </dl><h2 style="margin-top:18px">Call-in codes</h2><dl>
-<dt>Orbital strike</dt><dd class="code">↑→↓↓</dd>
-<dt>Sentry drone</dt><dd class="code">↓↑→←</dd>
+<dt>Orbital barrage</dt><dd class="code">↑→↓↓</dd>
+<dt>Eagle strafe</dt><dd class="code">↑→→</dd>
 <dt>Resupply</dt><dd class="code">↓↓↑→</dd>
 </dl></section>
 <section><h2>Field guide</h2><dl>
@@ -150,9 +150,14 @@ function diver(ph,air,mg){return bake(62,47,g=>{
  if(!mg){poly(g,'#2b2d33',13,gy-1,21,gy-2,21,gy+3,14,gy+4);rc(g,'#4a4d55',21,gy-3,16,6);rc(g,'#70747e',22,gy-3,14,1.3);rc(g,'#f2c230',31,gy-0.5,3,1.6);
   poly(g,'#2b2d33',27,gy+3,31,gy+3,33,gy+10,29,gy+10);rc(g,'#4a4d55',28,gy+3,2,5);rc(g,'#2b2d33',37,gy-1,14,2.6);rc(g,'#4a4d55',37,gy-3,8,5);rc(g,'#2b2d33',39,gy-2,1,3);rc(g,'#2b2d33',42,gy-2,1,3);
   rc(g,'#70747e',50,gy-2.5,4,4.5);rc(g,'#2b2d33',25,gy-6,8,3);rc(g,'#6fd6ff',32,gy-5.5,1.6,2)}
- else{poly(g,'#2b2d33',12,gy-1,20,gy-3,20,gy+4,13,gy+5);rc(g,'#4a4d55',19,gy-4,21,8);rc(g,'#70747e',20,gy-4,19,1.4);rc(g,'#f2c230',22,gy-1,10,1.6);
-  el(g,29,gy+7,5.5,5,'#2b2d33');el(g,29,gy+7,3,2.6,'#5a5e6b');el(g,29,gy+7,1,1,'#14151a');
-  rc(g,'#5a5e6b',40,gy-3,11,6);for(let i=0;i<4;i++)rc(g,'#14151a',41.5+i*2.5,gy-1.5,1.3,3);rc(g,'#2b2d33',51,gy-1,6,3);rc(g,'#70747e',56,gy-2.5,4,6);rc(g,'#2b2d33',23,gy-7,5,3)}
+ else{// heavy machine gun: boxy receiver, hazard stripes, ammo can and belt, triple spinning barrels
+  rc(g,'#14151a',10,gy-7,28,14);rc(g,'#2b2d33',11,gy-6,26,12);rc(g,'#4a4d55',12,gy-5,24,9);rc(g,'#70747e',12,gy-5,24,1.6);
+  for(let i=0;i<5;i++)rc(g,i%2?'#14151a':'#f2c230',13+i*4,gy+1,4,3);ln(g,'#14151a',2.2,16,gy-6,18,gy-11,30,gy-11,32,gy-6);
+  rc(g,'#14151a',15,gy+6,14,10);rc(g,'#3a3d47',16,gy+7,12,8);rc(g,'#5a5e6b',16,gy+7,12,1.5);rc(g,'#f2c230',18,gy+10,8,1.6);
+  for(let i=0;i<5;i++)rc(g,i%2?'#b88a1c':'#f2c230',28+i*1.8,gy+6-i*1.6,1.8,2.6);
+  rc(g,'#14151a',36,gy-5,9,10);rc(g,'#5a5e6b',37,gy-4,7,8);rc(g,'#8a8f9c',37,gy-4,7,1.2);
+  const sp=ph*TAU*3;for(let i=0;i<3;i++){const oy=Math.sin(sp+i*2.09)*2.4;rc(g,'#14151a',45,gy-1.2+oy,15,2.4);rc(g,'#8a8f9c',45,gy-1.2+oy,15,.9)}
+  rc(g,'#14151a',52,gy-4,3,8);rc(g,'#2b2d33',58,gy-3.5,3,7)}
  // front arm
  ln(g,'#3a3d47',4.6,19,14,mg?36:35,gy+1.5);rc(g,'#f2c230',28,gy-1.5,3,2);el(g,mg?36:35,gy+1.5,2.6,2.6,'#14151a');
  // helmet
@@ -515,6 +520,9 @@ const PLI=PLANETS.map((p,i)=>bake(48,48,g=>{el(g,24,24,22,22,p.c2);el(g,21,21,18
  if(p.bot)for(let k=0;k<8;k++)rc(g,'#ffcf3a',12+(k*13)%24,16+(k*7)%22,2,2);else for(let k=0;k<5;k++)el(g,12+(k*11)%26,14+(k*9)%24,2.5,2,p.c2)},.5));
 let LIB=[0,0,0,0];try{const v=JSON.parse(localStorage.getItem('bugrun-lib')||'null');if(Array.isArray(v))LIB=v.concat([0,0,0,0]).slice(0,4).map(n=>+n||0)}catch(e){}
 let sel=0;
+const EAGLE=bake(66,24,g=>{poly(g,'#14151a',2,12,14,8,40,6,58,9,65,13,58,16,40,17,14,16);poly(g,'#3a3d47',4,12,15,9,40,7,57,10,63,13,57,15,40,16,15,15);rc(g,'#5a5e6b',16,9,36,1.4);
+ poly(g,'#14151a',24,15,40,15,30,23,20,23);poly(g,'#2b2d33',25,15,38,15,30,21,22,21);poly(g,'#2b2d33',6,10,10,2,16,2,16,9);rc(g,'#f2c230',8,4,6,2);
+ poly(g,'#1e2a46',44,8,52,8,55,11,46,11);rc(g,'#6fd6ff',46,9,4,1);for(let i=0;i<4;i++)rc(g,i%2?'#14151a':'#f2c230',24+i*4,12,4,2);rc(g,'#8a8f9c',60,12,5,2)},.3);
 // audio
 let ac=null,nb=null;
 function au(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}}
@@ -611,7 +619,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 const STAND=G-46;
 function reset(pi=sel,mission=1,c){const PL=PLANETS[pi],lv=mission+PL.tier,ml=900+150*(lv-1);
  S={pl:pi,bot:PL.bot,lv,ds:[],t:0,scroll:0,d:0,sc:c?c.sc:0,kills:c?c.kills:0,spd:155,shake:0,overT:0,hs:0,mission,mlen:ml,
- p:c?Object.assign(c.p,{y:STAND,vy:0,g:true,inv:0,an:0,jumps:1,flip:0}):{y:STAND,vy:0,g:true,hp:3,inv:0,ammo:30,rl:0,mg:0,rk:1,cd:0,an:0,jumps:1,flip:0},
+ p:c?Object.assign(c.p,{y:STAND,vy:0,g:true,inv:0,an:0,jumps:1,flip:0}):{y:STAND,vy:0,g:true,hp:5,inv:0,ammo:30,rl:0,mg:0,rk:1,cd:0,an:0,jumps:1,flip:0},
  en:[],bl:[],eb:[],pt:[],gib:[],pods:[],beams:[],props:[],bur:[],prT:0,sp:1.6,podT:14,call:c?c.call:.3,callTold:false,code:null,drone:null,
  boss:null,bossDone:false,nextBoss:Math.round(ml*.55),bossN:lv-1,warn:0,msg:null,intro:null,husk:null,end:null,
  terr:[],tx:-200,obs:[],plats:[],fx:[],fxT:2,zone:PL.zone,tz:[0,1,2].map(i=>i===PL.zone?1:0),sm:[],
@@ -626,8 +634,8 @@ function saveBest(){const sc=score();if(sc>best){best=sc;S.newBest=true;try{loca
 function nextMission(){if(S.mission>=3){state='won';S.overT=0;saveBest();return}const c={sc:S.sc,kills:S.kills,call:S.call,p:S.p};c.p.hp=Math.min(5,c.p.hp+1);reset(S.pl,S.mission+1,c);drop()}
 function say(t,d=2){S.msg={txt:t,t:d}}
 
-const CALLS=[{n:'ORBITAL',c:'URDD',f:()=>{for(let i=0;i<6;i++)S.beams.push({x:150+i*55+rnd(-8,8),t:.4+i*.12,on:0,fired:0})}},
- {n:'DRONE',c:'DURL',f:()=>{S.drone={t:18,cd:0}}},
+const CALLS=[{n:'ORBITAL BARRAGE',c:'URDD',f:()=>{S.barr={t:10,cd:.6}}},
+ {n:'EAGLE STRAFE',c:'URR',f:()=>{S.eagle={x:-110,t:0,boss:0};tone(160,1.4,'sawtooth',.05,900)}},
  {n:'RESUPPLY',c:'DDUR',f:()=>{S.pods.push({x:260,y:-40,vy:420,type:'sup',land:0})}}];
 function openCall(){if(state!=='play'||S.code||S.intro)return;if(S.call<1){SFX.bad();say('CALL-IN NOT READY',1);return}S.code={seq:'',err:0,last:'',lt:0};fireHeld=false;jumpHeld=false;SFX.beep()}
 function dir(ch){const c=S.code;if(!c)return;c.last=ch;c.lt=.15;const seq=c.seq+ch,m=CALLS.filter(k=>k.c.startsWith(seq));if(!m.length){SFX.bad();c.seq='';c.err=.3;return}c.seq=seq;SFX.beep();const done=m.find(k=>k.c===seq);if(done){S.code=null;S.call=0;S.callTold=false;SFX.call();done.f();say(done.n+'!')}}
@@ -816,7 +824,21 @@ function update(dt){const s=S,p=s.p;
    if(o.rk){explode(o.x,o.y,46,12);if(wk)hurtB(14,1)}
    else if(wk){hurtB(o.mg||o.dr?1:2,1);goo(o.x,o.y,6,140);SFX.hit()}
    else{hurtB(.2);part(o.x,o.y,4,'#c9ccd3',90,.15,0,2);tone(1500,.03,'square',.015)}}}});
- s.beams.forEach(m=>{m.x-=s.spd*t*.2;if(!m.fired){m.t-=t;if(m.t<=0){m.fired=1;m.on=.22;explode(m.x,gAt(s.scroll+m.x)-16,42,15)}}else{m.on-=t;if(m.on<=0)m.dead=1}});
+ // orbital barrage: 10 seconds of shells on whatever is nearby
+ const ba=s.barr;if(ba){ba.t-=t;ba.cd-=t;if(ba.cd<=0){ba.cd=rnd(.28,.45);const tg=s.en.filter(e=>!e.dead&&e.x+e.w/2>PX+70&&e.x<W-10);let tx;
+   if(tg.length){const e=tg[Math.floor(Math.random()*tg.length)];tx=e.x+e.w/2+rnd(-12,12)}else if(s.boss&&!s.boss.dead)tx=s.boss.x+rnd(20,150);else tx=rnd(PX+90,W-20);
+   s.beams.push({x:Math.max(PX+70,tx),t:.55,on:0,fired:0});tone(1200,.15,'sine',.02,700)}if(ba.t<=0)s.barr=null}
+ // eagle strafing run: a jet sweeps past and shreds everything ahead of you
+ const eg=s.eagle;if(eg){eg.t+=t;eg.x+=560*t;eg.y=58+Math.sin(Math.min(1,eg.t*1.1)*Math.PI)*36;
+  if(eg.x>PX-40&&eg.x<W+20){const gx=eg.x+rnd(30,90);if(Math.random()<.9){part(gx,gAt(s.scroll+gx)-2,5,s.bot?'#5a5e6b':'#8a3e1a',140,.35,500,2);(s.st=s.st||[]).push({x0:eg.x+58,y0:eg.y+13,x1:gx,y1:gAt(s.scroll+gx)-2,l:.06})}
+   if(Math.random()<.5)tone(rnd(300,500),.03,'square',.02,200);s.shake=Math.max(s.shake,.12);
+   s.en.forEach(e=>{if(!e.dead&&e.x+e.w/2>PX+10&&e.x+e.w/2<eg.x+80)hurtE(e,99,1)});
+   s.eb.forEach(e=>{if(!e.wave&&e.x>PX+10&&e.x<eg.x+80)e.dead=1});
+   s.obs.forEach(o=>{const ox=o.wx-s.scroll;if(!o.dead&&OBS[o.k].hp&&ox>PX+10&&ox<eg.x+80){o.dead=1;gibs(ox+12,gAt(o.wx)-12,4,1);if(o.k==='mine')explode(ox+16,gAt(o.wx)-6,30,0)}});
+   const b=s.boss;if(b&&!b.dead&&!eg.boss&&eg.x+80>b.x){eg.boss=1;hurtB(b.mx*.22,1);explode(b.x+60,b.y+50,30,0)}}
+  if(eg.x>W+140)s.eagle=null}
+ if(s.st){s.st.forEach(q=>q.l-=t);s.st=s.st.filter(q=>q.l>0)}
+ s.beams.forEach(m=>{m.x-=s.spd*t;if(!m.fired){m.t-=t;if(m.t<=0){m.fired=1;m.on=.22;explode(m.x,gAt(s.scroll+m.x)-16,42,15)}}else{m.on-=t;if(m.on<=0)m.dead=1}});
  for(const k of['en','bl','eb','pods','beams','props','bur','ds'])s[k]=s[k].filter(o=>!o.dead)}
 function bossZone(b,X,Y){const rx=X-b.x,ry=Y-b.y;
  if(b.open&&rx>=52&&rx<=104&&ry>=4&&ry<=40)return'weak';
@@ -870,6 +892,8 @@ function draw(){const s=S,p=s.p;if(state!=='play')genWorld();x.setTransform(1,0,
  const dr=s.drone;if(dr&&dr.x!==undefined){x.drawImage(DRONE,R(dr.x),R(dr.y));if(Math.floor(s.t*24)%2){x.fillStyle='#c9ccd3';x.fillRect(R(dr.x),R(dr.y)+1,24,1)}}
  s.bl.forEach(o=>{if(o.rk){x.drawImage(ROCKET,R(o.x)-8,R(o.y)-1)}else{x.fillStyle=o.dr?'#6fd6ff':o.mg?'#ff7a1a':'#ffe27a';x.fillRect(R(o.x),R(o.y),8,2);x.fillStyle='#ffffff';x.fillRect(R(o.x)+5,R(o.y),3,2)}});
  s.beams.forEach(m=>{if(!m.fired){if(Math.floor(m.t*14)%2){x.fillStyle='#ff4a3a';x.fillRect(R(m.x)-3,gAt(s.scroll+m.x)-3,7,3)}}else{x.fillStyle='#ffffff';x.fillRect(R(m.x)-6,0,12,G);x.fillStyle='#ffe27a';x.fillRect(R(m.x)-10,0,3,G);x.fillRect(R(m.x)+7,0,3,G)}});
+ if(s.st){x.fillStyle='#ffe27a';s.st.forEach(q=>{const n=6;for(let k=0;k<n;k++){const f=k/n;x.fillRect(R(q.x0+(q.x1-q.x0)*f),R(q.y0+(q.y1-q.y0)*f),2,2)}})}
+ if(s.eagle){const eg=s.eagle;x.drawImage(EAGLE,R(eg.x),R(eg.y));if(Math.floor(s.t*30)%2){x.fillStyle='#ffe27a';x.fillRect(R(eg.x)+60,R(eg.y)+12,5,4)}x.fillStyle=Math.floor(s.t*20)%2?'#ff7a1a':'#ffcf3a';x.fillRect(R(eg.x)-6,R(eg.y)+8,7,4)}
  s.gib.forEach(q=>{const im=q.im||(q.bot?GIBB:GIB)[q.k];x.save();x.translate(R(q.x),R(q.y));x.rotate(q.r);x.drawImage(im,-(im.width>>1),-(im.height>>1));x.restore()});
  s.pt.forEach(q=>{x.fillStyle=q.c;x.fillRect(R(q.x),R(q.y),q.s,q.s)});
  drawAcid();drawEmbers();
@@ -883,7 +907,7 @@ function draw(){const s=S,p=s.p;if(state!=='play')genWorld();x.setTransform(1,0,
  if(state==='over')over();if(state==='won')won()}
 function shade(a=.66){x.fillStyle=`rgba(0,0,0,${a})`;x.fillRect(0,0,W,H)}
 function hud(){const s=S,p=s.p;
- for(let i=0;i<Math.max(3,p.hp);i++)x.drawImage(i<p.hp?HEART:HEART0,8+i*13,8);
+ for(let i=0;i<Math.max(5,p.hp);i++)x.drawImage(i<p.hp?HEART:HEART0,8+i*13,8);
  if(p.mg>0)txt('MG '+Math.ceil(p.mg),8,22,'#f2c230');else if(p.rl>0)txt(Math.floor(s.t*6)%2?'RELOAD':'',8,22,'#ff7a1a');else{txt(String(p.ammo),8,22,p.ammo<8?'#ff7a1a':'#fff');for(let i=0;i<p.ammo;i++){x.fillStyle='#000';x.fillRect(30+i*3,23,2,8);x.fillStyle='#f2c230';x.fillRect(30+i*3,23,2,7)}}
  for(let i=0;i<3;i++){x.globalAlpha=i<p.rk?1:.3;x.drawImage(ROCKET,8+i*19,36);x.globalAlpha=1}
  x.fillStyle='#000';x.fillRect(7,48,72,7);x.fillStyle=s.call>=1?(Math.floor(s.t*4)%2?'#5be0a0':'#d8ff8a'):'#2c6b5a';x.fillRect(8,49,70*s.call,5);
