@@ -911,7 +911,10 @@ if(p.blk){tgt=0;s.spd+=(0-s.spd)*Math.min(1,t*6)}
    if(bt){const ta=Math.max(-.95,Math.min(.15,Math.atan2(bt[1],bt[0])));mg.a+=Math.max(-2.6*t,Math.min(2.6*t,ta-mg.a))}}
   mg.a=Math.max(-.95,Math.min(.15,mg.a));mg.cd-=t;
   if(fireHeld&&mg.cd<=0){mg.cd=.07;mg.b^=1;const px=PX+24,py=p.y+20,ca=Math.cos(mg.a),sa=Math.sin(mg.a),o=mg.b?-2.5:2.5;s.bl.push({x:px+ca*36-sa*o,y:py+sa*36+ca*o,vx:ca*860,vy:sa*860,mg:1});SFX.mg();if(Math.random()<.6)s.pt.push({x:px-4,y:py+2,vx:rnd(-90,-30),vy:rnd(-160,-100),l:.6,c:'#f2c230',g:900,s:2});mg.fl=.04}mg.fl=(mg.fl||0)-t;
-  if(en.fs<=0){en.fs=rnd(1.1,2);const al=G-rnd(90,s.indoor?150:215);if(s.bot)addBug('dr',{x:W+20,y:al,by:al,hp:3,v:rnd(60,85),score:30,ph:rnd(0,6),alt:1});else addBug('fl',{x:W+20,y:al,by:al,hp:3,v:rnd(60,85),score:30,ph:rnd(0,6),alt:1})}if(en.sp<=0){en.sp=rnd(1,1.7);const ex=en.edge-s.scroll,k=s.bot?'sc':'sw';addBug(k,{x:ex-40,y:G-44-RIG[k].h,hp:3,v:rnd(30,55),score:10});part(ex-10,G-44,16,'#8a3e1a',120,.5)}
+  const ik=Math.min(1,en.p),fly=(i)=>{const al=G-rnd(90,s.indoor?150:215);addBug(s.bot?'dr':'fl',{x:W+8+i*34,y:al,by:al,hp:3,v:rnd(60,85),score:30,ph:rnd(0,6),alt:1})};
+  if(en.fs<=0){en.fs=rnd(.9,1.5)*(1-.35*ik);const n=1+(Math.random()<.35+.4*ik?1:0)+(ik>.6&&Math.random()<.3?1:0);for(let i=0;i<n;i++)fly(i)}
+  if(en.sp<=0){en.sp=rnd(.8,1.3)*(1-.3*ik);const ex=en.edge-s.scroll,k=s.bot?'sc':'sw',n=Math.random()<.25+.35*ik?2:1;for(let i=0;i<n;i++)addBug(k,{x:ex-40-i*22,y:G-44-RIG[k].h,hp:3,v:rnd(30,55),score:10});part(ex-10,G-44,16,'#8a3e1a',120,.5)}
+  if(en.p>.5&&!en.surge){en.surge=1;say(s.bot?'DRONE SWARM!':'SWARM INCOMING!',2);shout(null,'HOLD ON! HALFWAY THERE!');for(let i=0;i<4;i++)fly(i)}
   if(en.p>=1){LIB[s.pl]=Math.max(LIB[s.pl]||0,s.indoor?(s.resc||0):s.mission);try{localStorage.setItem('bugrun-lib',JSON.stringify(LIB))}catch(e){}en.ph='done';en.t=0;fanfare();say('MISSION COMPLETE!',4);s.en.forEach(e=>hurtE(e,99,1));s.sc+=500*s.mission}}
  if(en&&en.ph==='exit'){en.t+=t;const n=s.mates.length,fin=s.bot?3.6:3.4+.6*n;
   if(en.t>fin){LIB[s.pl]=Math.max(LIB[s.pl]||0,s.resc||0);try{localStorage.setItem('bugrun-lib',JSON.stringify(LIB))}catch(e){}en.ph='done';en.t=4.2;en.board=1;fanfare();say('RESCUE COMPLETE!',3);s.sc+=500}}
@@ -1042,7 +1045,7 @@ if(p.blk){tgt=0;s.spd+=(0-s.spd)*Math.min(1,t*6)}
   if(o.y>gAt(s.scroll+o.x)){o.dead=1;part(o.x,o.y,4,'#8a3e1a',70,.25);if(o.rk)explode(o.x,o.y,46,12);if(o.gr)explode(o.x,o.y-6,40,6);return}
   if(obsShot(o)){o.dead=1;return}
   if(s.hold){for(const bb of s.hold.bar){if(bb.hp>0&&o.x+8>=bb.x&&o.x<=bb.x+12&&o.y>=gAt(s.scroll+bb.x+6)-20){o.dead=1;bb.hp--;part(o.x,o.y,4,'#ffcf3a',90,.2);if(bb.hp<=0){const gy=gAt(s.scroll+bb.x+6);explode(bb.x+6,gy-12,58,10);part(bb.x+6,gy-10,30,'#ff7a1a',260,.8,200,3);s.en.forEach(e=>{if(!e.dead&&Math.abs(e.x+e.w/2-bb.x)<62)hurtE(e,8,1)});say('KABOOM!',1)}return}}}
-  for(const e of s.en){if(e.dead||e.emerge)continue;const hb=foeBox(e);if(o.x+8>=hb.x&&o.x<=hb.x+hb.w&&o.y+2>=hb.y&&o.y<=hb.y+hb.h){o.dead=1;if(o.rk){explode(o.x,o.y,46,12);return}if(o.gr){explode(o.x,o.y,40,6);return}
+  for(const e of s.en){if(e.dead||e.emerge)continue;const hb=foeBox(e);if(s.end&&hb.x>W-8)continue;if(o.x+8>=hb.x&&o.x<=hb.x+hb.w&&o.y+2>=hb.y&&o.y<=hb.y+hb.h){o.dead=1;if(o.rk){explode(o.x,o.y,46,12);return}if(o.gr){explode(o.x,o.y,40,6);return}
     const R=RIG[e.t],si=R.shield;if(si!==undefined&&!lost(e.m,si)&&o.x+8<e.x+R.P[si].sx2+4){e.sh--;e.hit=.05;part(o.x+6,o.y,5,'#ffcf3a',120,.2,300,2);tone(1400,.03,'square',.02);if(e.sh<=0){breakPart(e,si);say('SHIELD BROKEN!',1)}return}
     hurtE(e,1,0,o.x+6,o.y);return}}
   for(const e of s.eb){if(!e.dead&&!e.wave&&!e.nos&&o.x+6>=e.x&&o.x<=e.x+e.w&&o.y+2>=e.y&&o.y<=e.y+e.h){o.dead=1;e.dead=1;part(e.x+6,e.y+6,12,'#9dff3a',100,.4);if(o.rk)explode(o.x,o.y,46,12);if(o.gr)explode(o.x,o.y,40,6);return}}
