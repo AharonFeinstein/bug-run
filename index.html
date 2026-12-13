@@ -126,6 +126,7 @@ dt{font-weight:700;color:#fff}dd{margin:0;color:var(--dim)}
 </div>
 <script>
 {
+const BUILD='v25 · 2026-12-13'; // bumped automatically by .githooks/pre-commit
 const W=480,H=270,G=232,PX=84;
 const cv=document.getElementById('c'),x=cv.getContext('2d');
 function mkc(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
@@ -1214,6 +1215,7 @@ function title(){shade(.55);txt('BUG RUN',W/2,6,'#f2c230','center',24);txt('choo
    for(let k=0;k<3;k++){x.fillStyle='#000';x.fillRect(X+32+k*15,Y+83,12,12);x.fillStyle=k<lb?'#f2c230':'#3a3d47';x.fillRect(X+33+k*15,Y+84,10,10)}}
   else{txt(p.n,X+10,Y+6,on?'#fff':'#c9ccd3');txt(p.bot?'ROBOTS · INDOORS':'BUGS · INDOORS',X+10,Y+18,p.bot?'#ff6a4a':'#f0943c');for(let k=0;k<3;k++){x.fillStyle='#000';x.fillRect(X+w-52+k*15,Y+9,12,12);x.fillStyle=k<lb?'#6fd6ff':'#3a3d47';x.fillRect(X+w-51+k*15,Y+10,10,10)}}});
  if(Math.floor(performance.now()/450)%2)txt(touch?'TAP A PLANET TO DROP IN':'< > PICK  ·  SPACE TO DROP IN',W/2,198,'#5be0a0','center');
+ txt(BUILD,W-4,H-10,'#6b6f7a','right');
  txt(touch?'JUMP x2 · FIRE · BLOCK · ROCKET · CALL-IN':'SPACE JUMP · J FIRE · B BLOCK · Q CALL-IN',W/2,212,'#fff','center');
  if(best)txt('BEST '+best,W/2,226,'#c9a07a','center');
  if(touch&&innerHeight>innerWidth)txt('turn sideways for a bigger screen',W/2,244,'#ffcf3a','center')}
