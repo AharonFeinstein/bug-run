@@ -126,7 +126,7 @@ dt{font-weight:700;color:#fff}dd{margin:0;color:var(--dim)}
 </div>
 <script>
 {
-const BUILD='v26 · 2026-12-13'; // bumped automatically by .githooks/pre-commit
+const BUILD='v27 · 2026-12-13'; // bumped automatically by .githooks/pre-commit
 const W=480,H=270,G=232,PX=84;
 const cv=document.getElementById('c'),x=cv.getContext('2d');
 function mkc(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
@@ -858,7 +858,7 @@ function spawn(){const s=S,d=s.d+150*(s.lv-1),r=Math.random(),X=W+6;
 function bAim(ox,oy){const b=S.boss;if(!b||b.dead)return 0;let tx,ty;if(b.open){tx=b.x+78;ty=b.y+22}else if(b.st==='wind'){tx=b.x+20;ty=b.y+86}else return 0;const dx=tx-ox;if(dx<40)return 0;const sl=(ty-oy)/dx;return Math.abs(sl)<.75?sl:0}
 function boomS(){tone(70,.6,'sawtooth',.06,40)}
 function startHold(){const s=S;s.hold={t:20,mx:20,sb:{x:PX+40,hp:30,mx:30},bar:[{x:PX+150,hp:2},{x:PX+235,hp:2}]};
- s.pods.push({x:PX-2,y:-60,vy:420,type:'sup',land:0});say('HOLD THE LINE! THEY\'RE COMING!',3);tone(300,.6,'sawtooth',.05,600);s.sp=2}
+ s.pods.push({x:PX-2,y:-60,vy:420,type:'sup',land:0});const p=s.p;if(p.mg>0&&p.wk===2){p.wk=1;p.mg=Math.max(p.mg,20)}say('HOLD THE LINE! THEY\'RE COMING!',3);tone(300,.6,'sawtooth',.05,600);s.sp=2}
 function carpet(bx,gy){const s=S;explode(bx,gy-14,40,0);part(bx,gy-2,12,s.bot?'#5a5e6b':'#8a3e1a',200,.7,500,3);s.shake=Math.max(s.shake,.45);
  s.en.forEach(e=>{if(!e.dead&&Math.abs(e.x+e.w/2-bx)<38)hurtE(e,99,1)});s.eb.forEach(e=>{if(!e.wave&&Math.abs(e.x-bx)<40)e.dead=1});
  s.obs.forEach(o=>{const ox=o.wx-s.scroll;if(!o.dead&&OBS[o.k].hp&&Math.abs(ox+12-bx)<36){o.dead=1;gibs(ox+12,gAt(o.wx)-12,4,1);if(o.k==='mine')explode(ox+16,gAt(o.wx)-6,30,0)}});
@@ -978,7 +978,7 @@ if(p.blk){tgt=0;s.spd+=(0-s.spd)*Math.min(1,t*6)}
  if(!s.boss&&!s.warn&&!s.end){s.sp-=t;if(s.sp<=0){spawn();s.sp=s.hold?rnd(.35,.6):Math.max(.85,3-s.d/350-.15*(s.lv-1))*rnd(.8,1.2)}
   if(!s.bossDone&&s.d>=s.nextBoss){s.warn=2.6;shout(null,oneOf(s.bot?['TANK! TAKE COVER!','BIG METAL INCOMING!']:['THAT\'S A BIG ONE!','HERE COMES MAMA!']),2.2);if(p.mg>0&&p.wk===2){p.wk=3;p.mg=Math.max(p.mg,14);say('BOSS! FLAMER SWAPPED FOR GRENADES',2.5)};tone(300,.4,'sawtooth',.05,150)}}
  if(s.warn>0){s.warn-=t;if(s.warn<=0){s.warn=0;const hp=80+40*s.bossN;s.boss={x:W+20,y:G-114,hp,mx:hp,t:0,hit:0,st:'idle',at:2,lift:0,open:false,oc:3};say('SHOOT THE GLOWING SPOTS!',3)}}
- if(!s.end){s.podT-=t;if(s.podT<=0&&!s.indoor){s.podT=rnd(16,24);s.pods.push({x:rnd(330,420),y:-40,vy:420,type:(r=>r<.27?'mg':r<.5?(s.boss?'gl':'fl'):r<.72?'gl':'rk')(Math.random()),land:0})}}
+ if(!s.end){s.podT-=t;if(s.podT<=0&&!s.indoor){s.podT=rnd(16,24);s.pods.push({x:rnd(330,420),y:-40,vy:420,type:(r=>r<.27?'mg':r<.5?(s.boss?'gl':s.hold?'mg':'fl'):r<.72?'gl':'rk')(Math.random()),land:0})}}
  // burrowers
  s.bur.forEach(b=>{b.x-=s.spd*t;b.t-=t;const by=gAt(s.scroll+b.x);if(Math.random()<.6)part(b.x+rnd(-12,12),by,1,'#8a3e1a',70,.3);if(b.t<.5)s.shake=Math.max(s.shake,.06);
   if(b.t<=0){b.dead=1;addBug('cr',{x:b.x-42,y:by,hp:6,v:rnd(30,55),score:25,emerge:1});part(b.x,by,34,'#8a3e1a',230,.7,600,3);s.shake=Math.max(s.shake,.25);tone(120,.3,'sawtooth',.05,60)}});
