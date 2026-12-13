@@ -33,22 +33,22 @@ body.fs canvas{align-self:center}
 body.fs .lp,body.fs .rp{grid-template-rows:38px minmax(0,1fr)}
 .cab{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"c c" "l r";gap:12px;user-select:none;-webkit-user-select:none}
 canvas{grid-area:c}.lp{grid-area:l}.rp{grid-area:r}
-.lp,.rp{display:grid;gap:10px}.lp{grid-template-columns:2fr 1fr}.rp{grid-template-columns:1fr 2fr}
+.lp,.rp{display:grid;gap:10px}.lp{grid-template-columns:2fr 1fr 1fr}.rp{grid-template-columns:1fr 2fr}
 @media (orientation:landscape) and (max-height:560px){
  header{display:none}
  .cab{max-width:none;min-height:100svh;padding:8px;grid-template-columns:minmax(80px,1fr) auto minmax(80px,1fr);grid-template-areas:"l c r";align-items:stretch}
  canvas{height:min(calc(100svh - 16px),calc((100vw - 200px)*9/16));width:auto;align-self:center;border-width:2px}
- .lp{grid-template-columns:1fr;grid-template-rows:38px 2fr 1fr}.rp{grid-template-columns:1fr;grid-template-rows:38px 1fr 2fr}
+ .lp{grid-template-columns:1fr;grid-template-rows:38px 2fr 1fr 1fr}.rp{grid-template-columns:1fr;grid-template-rows:38px 1fr 2fr}
 }
 @media (orientation:landscape){
  body.fs .cab{grid-template-columns:minmax(80px,1fr) auto minmax(80px,1fr);grid-template-areas:"l c r";grid-template-rows:minmax(0,1fr)}
  body.fs canvas{height:min(calc(100svh - 24px),calc((100vw - 200px)*9/16));width:auto;border-width:2px}
- body.fs .lp{grid-template-columns:1fr;grid-template-rows:38px 2fr 1fr}body.fs .rp{grid-template-columns:1fr;grid-template-rows:38px 1fr 2fr}
+ body.fs .lp{grid-template-columns:1fr;grid-template-rows:38px 2fr 1fr 1fr}body.fs .rp{grid-template-columns:1fr;grid-template-rows:38px 1fr 2fr}
 }
 button{font:11px/1.3 "Press Start 2P",monospace;min-height:64px;padding:8px;border:0;border-radius:12px;background:#3a2a20;color:#fff;box-shadow:inset 0 -5px #0007;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
 button.on{transform:translateY(3px);box-shadow:inset 0 -2px #0007;filter:brightness(1.25)}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#bj{background:var(--blue)}#bf{background:var(--red)}#br{background:#5b4a2e}#bc{background:#2c6b5a}
+#bj{background:var(--blue)}#bf{background:var(--red)}#br{background:#5b4a2e}#bb{background:#2e5f8a}#bc{background:#2c6b5a}
 button small{display:block;font-size:8px;opacity:.7;margin-top:6px}
 .help{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;padding-top:26px;padding-bottom:40px}
 .help section{background:var(--panel);border-radius:12px;padding:16px 18px}
@@ -59,20 +59,38 @@ dt{font-weight:700;color:#fff}dd{margin:0;color:var(--dim)}
 @media(max-width:600px){h1{font-size:22px}button{font-size:10px;min-height:72px}}
 @media(prefers-reduced-motion:reduce){button.on{transform:none}}
 #inst{text-align:center;margin:4px auto 10px;max-width:960px}#inst button{min-height:40px;padding:0 18px;font-size:10px;background:#2e6b4f}#insth{font:13px/1.5 system-ui,sans-serif;color:#f4e6c8;background:#2a1d16;border-radius:8px;padding:10px 14px;margin:8px auto 0;max-width:520px}
+@media (pointer:coarse){
+ button{min-height:44px;font-size:9px;padding:4px;border-radius:10px;box-shadow:inset 0 -4px #0007}
+ button small{display:none}
+ .sm{min-height:28px;font-size:7px}
+ header{padding-top:10px;padding-bottom:8px}h1{font-size:22px}
+ .cab{padding-inline:4px;gap:8px}.lp,.rp{gap:6px}
+ #inst{margin:2px auto 6px}
+}
+@media (pointer:coarse) and (orientation:portrait){
+ .lp{grid-template-columns:1fr 1fr;grid-template-rows:28px 52px 44px}#bj{grid-column:1/-1}
+ .rp{grid-template-columns:1fr;grid-template-rows:28px 52px 44px}#bf{grid-row:2}#bc{grid-row:3}
+}
+@media (pointer:coarse) and (orientation:landscape){
+ #inst{display:none!important}
+ .cab,body.fs .cab{grid-template-columns:minmax(58px,1fr) auto minmax(58px,1fr);padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));gap:6px}
+ canvas,body.fs canvas{height:min(calc(100svh - 8px),calc((100vw - 128px)*9/16));width:auto;border-width:1px;box-shadow:0 0 0 2px #4a3022}
+ .lp,body.fs .lp{grid-template-rows:28px 2fr 1fr 1fr}.rp,body.fs .rp{grid-template-rows:28px 1fr 2fr}
+}
 </style>
 </head>
 <body>
 <header><h1>Bug Run</h1><p>Keep running. Jump, shoot, squash the bugs, call in help from orbit.</p></header>
 <div id="inst" hidden><button id="bi">📲 Install as app</button><p id="insth" hidden></p></div>
 <div class="cab">
-<div class="lp"><button id="bm" class="sm">Music: on</button><button id="bj" data-a="jump">Jump<small>Space / W</small></button><button id="br" data-a="rk">Rocket<small>E</small></button></div>
+<div class="lp"><button id="bm" class="sm">Music: on</button><button id="bj" data-a="jump">Jump<small>Space / W</small></button><button id="br" data-a="rk">Rocket<small>E</small></button><button id="bb" data-a="block">Block<small>B / Shift</small></button></div>
 <canvas id="c" width="480" height="270" aria-label="Bug Run game screen"></canvas>
 <div class="rp"><button id="bs" class="sm">Full screen</button><button id="bc" data-a="call">Call-in<small>Q</small></button><button id="bf" data-a="fire">Fire<small>hold J / F</small></button></div>
 </div>
 <div class="help">
 <section><h2>Controls</h2><dl>
 <dt>Jump</dt><dd>Space, W, ↑ or tap the screen. Press again in the air to double jump. Land on a bug to stomp it.</dd>
-<dt>Block</dt><dd>Hold Jump and Fire together (Space + J, or both buttons): the trooper stops, raises an energy shield and blocks every hit, pushing bugs back. You can't shoot while blocking, and the shield runs down; if it breaks it needs a moment to come back. Let go to run again.</dd><dt>Shoot</dt><dd>Hold J or F. 30 rounds, then it reloads by itself. R reloads early.</dd>
+<dt>Block</dt><dd>Hold the Block button (B, Shift or ↓ on a keyboard): the trooper stops, raises an energy shield and blocks every hit, pushing bugs back. You can't shoot while blocking, and the shield runs down; if it breaks it needs a moment to come back. Let go to run again.</dd><dt>Shoot</dt><dd>Hold J or F. 30 rounds, then it reloads by itself. R reloads early.</dd>
 <dt>Weapon pods</dt><dd>Grab a pod that drops from the sky: yellow = machine gun, orange = flamethrower (burns everything in front of you), green = grenade launcher (lobs grenades in arcs, great on bosses; a flamethrower turns into one when a boss shows up), red = +1 rocket.</dd>
 <dt>Rocket</dt><dd>E. One big boom per rocket.</dd>
 <dt>Call-in</dt><dd>Q when the green bar is full. The game pauses: type the code with arrow keys, or tap the on-screen arrows, or swipe.</dd>
@@ -690,7 +708,7 @@ const FLAG=[0,1].map(f=>bake(36,48,g=>{rc(g,'#8a8f9c',2,0,2.5,48);rc(g,'#c9ccd3'
  poly(g,'#f2c230',4.5,3,18,3+w,34,5,34,25,18,25+w,4.5,23);poly(g,'#14151a',4.5,17,18,17+w,34,19,34,22,18,22+w,4.5,20);star(g,'#14151a',17,10+w*.5,5)}));
 
 // state
-let S,state='title',last=0,jumpQ=0,jumpHeld=false,fireHeld=false;
+let S,state='title',last=0,jumpQ=0,jumpHeld=false,fireHeld=false,blockHeld=false;
 let best=0;try{best=+localStorage.getItem('bugrun-best')||0}catch(e){}
 const touch=matchMedia('(pointer:coarse)').matches;
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -722,7 +740,7 @@ function streak(n){const s=S;say((s.bot?'BOT BREAKER':'BUG KILLER')+' x'+n+'!',2
 const CALLS=[{n:'ORBITAL BARRAGE',c:'URDD',f:()=>{S.barr={t:10,cd:.6}}},
  {n:'EAGLE STRAFE',c:'URR',f:()=>{S.eagle={x:-110,t:0,boss:0};tone(160,1.4,'sawtooth',.05,900)}},
  {n:'RESUPPLY',c:'DDUR',f:()=>{S.pods.push({x:260,y:-40,vy:420,type:'sup',land:0})}}];
-function openCall(){if(state!=='play'||S.code||S.intro)return;if(S.call<1){SFX.bad();say('CALL-IN NOT READY',1);return}S.code={seq:'',err:0,last:'',lt:0};fireHeld=false;jumpHeld=false;SFX.beep()}
+function openCall(){if(state!=='play'||S.code||S.intro)return;if(S.call<1){SFX.bad();say('CALL-IN NOT READY',1);return}S.code={seq:'',err:0,last:'',lt:0};fireHeld=false;jumpHeld=false;blockHeld=false;SFX.beep()}
 function dir(ch){const c=S.code;if(!c)return;c.last=ch;c.lt=.15;const seq=c.seq+ch,m=CALLS.filter(k=>k.c.startsWith(seq));if(!m.length){SFX.bad();c.seq='';c.err=.3;return}c.seq=seq;SFX.beep();const done=m.find(k=>k.c===seq);if(done){S.code=null;S.call=0;S.callTold=false;SFX.call();done.f();say(done.n+'!')}}
 function rocket(){const p=S.p;if(state!=='play'||S.code||S.intro)return;if(p.rk<=0){SFX.bad();return}p.rk--;S.bl.push({x:PX+30,y:p.y+18,vx:200,vy:0,rk:1});SFX.rk()}
 function reload(){const p=S.p;if(p.ammo<30&&p.rl<=0&&p.mg<=0){p.rl=1;SFX.reload()}}
@@ -850,8 +868,7 @@ if(p.blk){tgt=0;s.spd+=(0-s.spd)*Math.min(1,t*6)}
  jumpQ-=dt;
  if(p.sh===undefined)p.sh=1;p.bcd=(p.bcd||0)-t;p.jt=(p.jt||0)+t;if(p.sbrk>0)p.sbrk-=t;
  const canB=state==='play'&&!s.code&&!s.intro&&!s.end;
- if(canB&&jumpHeld&&fireHeld&&!p.g&&p.jumps===1&&p.jt<.14&&p.vy<0&&p.jy!==undefined){p.y=p.jy;p.vy=0;p.g=true;p.jumps=0}
- const wasB=p.blk;p.blk=canB&&jumpHeld&&fireHeld&&p.g&&!(p.sbrk>0)&&p.sh>0;
+ const wasB=p.blk;p.blk=canB&&blockHeld&&p.g&&!(p.sbrk>0)&&p.sh>0;
  if(p.blk){jumpQ=0;p.sh-=t*.3;if(!wasB){tone(520,.08,'square',.04,900);part(PX+36,p.y+22,8,'#6fd6ff',90,.25,0,2)}if(p.sh<=0){p.sh=0;p.sbrk=1.6;p.blk=false;say('SHIELD DOWN!',1.5);tone(220,.35,'sawtooth',.05,60);part(PX+36,p.y+22,20,'#6fd6ff',180,.5,200,2)}}
  else if(!(p.sbrk>0))p.sh=Math.min(1,p.sh+t*.22);
  if(jumpQ>0){if(p.g){p.jy=p.y;p.jt=0;p.vy=-470;p.g=false;p.jumps=1;jumpQ=0;SFX.jump();part(PX+8,p.y+46,8,'#8a3e1a',70,.3)}else if(p.jumps>0){p.vy=-430;p.jumps=0;jumpQ=0;p.flip=.36;tone(420,.12,'square',.03,800);part(PX+8,p.y+40,10,'#c9ccd3',90,.3)}}
@@ -1107,7 +1124,7 @@ function title(){shade(.55);txt('BUG RUN',W/2,12,'#f2c230','center',24);txt('cho
   for(let k=0;k<3;k++){x.fillStyle='#000';x.fillRect(X+32+k*15,Y+93,12,12);x.fillStyle=k<LIB[i]?'#f2c230':'#3a3d47';x.fillRect(X+33+k*15,Y+94,10,10)}
   if(LIB[i]>=3)txt('FREED',X+53,Y+110,'#5be0a0','center')});
  if(Math.floor(performance.now()/450)%2)txt(touch?'TAP A PLANET TO DROP IN':'< > PICK  ·  SPACE TO DROP IN',W/2,196,'#5be0a0','center');
- txt(touch?'JUMP x2 · FIRE · JUMP+FIRE BLOCK · ROCKET':'SPACE JUMP · J FIRE · BOTH = BLOCK · Q CALL-IN',W/2,214,'#fff','center');
+ txt(touch?'JUMP x2 · FIRE · BLOCK · ROCKET · CALL-IN':'SPACE JUMP · J FIRE · B BLOCK · Q CALL-IN',W/2,214,'#fff','center');
  if(best)txt('BEST '+best,W/2,232,'#c9a07a','center');
  if(touch&&innerHeight>innerWidth)txt('turn sideways for a bigger screen',W/2,250,'#ffcf3a','center')}
 function over(){shade();txt('TROOPER DOWN',W/2,62,'#ff4a3a','center',24);txt('SCORE '+score(),W/2,108,'#fff','center');txt(PLANETS[S.pl].n+' · mission '+S.mission+' · '+S.kills+' kills',W/2,126,'#ffcf3a','center');
@@ -1131,16 +1148,17 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowup','ar
  if(S.code){if(KD[k])dir(KD[k]);else if(k==='escape'||k==='q'||k==='c'){S.code=null}return}
  if(mounted()){if(k==='arrowup'||k==='w'||k===' ')aimU=true;if(k==='arrowdown'||k==='s')aimD=true;if(k==='j'||k==='f'||k==='l')fireHeld=true;return}
  if(k===' '||k==='arrowup'||k==='w'||k==='k'){jumpQ=.12;jumpHeld=true}
+ if(k==='b'||k==='shift'||k==='arrowdown'||k==='s')blockHeld=true;
  if(k==='j'||k==='f'||k==='l'){fireHeld=true}
  if(k==='e')rocket();if(k==='q'||k==='c')openCall();if(k==='r')reload();if(k==='p'||k==='escape')state='pause'});
-addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowup'||k==='w'||k===' ')aimU=false;if(k==='arrowdown'||k==='s')aimD=false;if(k===' '||k==='arrowup'||k==='w'||k==='k')jumpHeld=false;if(k==='j'||k==='f'||k==='l')fireHeld=false});
-addEventListener('blur',()=>{fireHeld=jumpHeld=false;if(state==='play')state='pause'});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowup'||k==='w'||k===' ')aimU=false;if(k==='arrowdown'||k==='s')aimD=false;if(k===' '||k==='arrowup'||k==='w'||k==='k')jumpHeld=false;if(k==='j'||k==='f'||k==='l')fireHeld=false;if(k==='b'||k==='shift'||k==='arrowdown'||k==='s')blockHeld=false});
+addEventListener('blur',()=>{fireHeld=jumpHeld=blockHeld=false;if(state==='play')state='pause'});
 document.querySelectorAll('button[data-a]').forEach(bt=>{const a=bt.dataset.a;
- const up=()=>{bt.classList.remove('on');if(a==='jump')aimU=false;if(a==='rk')aimD=false;if(a==='jump')jumpHeld=false;if(a==='fire')fireHeld=false};
+ const up=()=>{bt.classList.remove('on');if(a==='jump')aimU=false;if(a==='rk')aimD=false;if(a==='jump')jumpHeld=false;if(a==='fire')fireHeld=false;if(a==='block')blockHeld=false};
  bt.addEventListener('pointerdown',e=>{e.preventDefault();au();trkUnlock();bt.classList.add('on');try{bt.setPointerCapture(e.pointerId)}catch(_){}
   if(state==='pause'){state='play';return}if(state==='title'){start();return}if(state!=='play'){toTitle();return}
   if(mounted()&&(a==='jump'||a==='rk')){if(a==='jump')aimU=true;else aimD=true;return}
-  if(a==='jump'){if(!S.code){jumpQ=.12;jumpHeld=true}}else if(a==='fire')fireHeld=true;else if(a==='rk')rocket();else{if(S.code)S.code=null;else openCall()}});
+  if(a==='jump'){if(!S.code){jumpQ=.12;jumpHeld=true}}else if(a==='fire')fireHeld=true;else if(a==='block'){if(!S.code)blockHeld=true}else if(a==='rk')rocket();else{if(S.code)S.code=null;else openCall()}});
  bt.addEventListener('pointerup',up);bt.addEventListener('pointercancel',up);bt.addEventListener('contextmenu',e=>e.preventDefault())});
 let sw=null;
 const cpos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
