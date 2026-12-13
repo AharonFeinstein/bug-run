@@ -102,7 +102,7 @@ dt{font-weight:700;color:#fff}dd{margin:0;color:var(--dim)}
 <dt>Pick a planet</dt><dd>Two bug worlds (Hive Prime, Spore Moon) and two robot cities (Broken City, Ash City). Each has 3 missions. Win all 3 to free the planet.</dd>
 <dt>Run</dt><dd>Jump ledges, boulders, bone spikes (bug planets), tank traps (robot cities), acid or burning-oil pits, and land mines. Hop onto floating platforms.</dd>
 <dt>Boss</dt><dd>Halfway through: a giant bug or a siege tank. Jump and shoot the glowing spot on its back, or its mouth or front gun when it glows.</dd>
-<dt>Hold the line</dt><dd>Sometimes the run stops: two teammates drop in by pod, sandbags go down, and you hold for 20 seconds: a ground rush, then flyers from above, then a big one. Shoot the red fuel barrels to blow up whole groups.</dd>
+<dt>Hold the line</dt><dd>Sometimes the run stops: sandbags go down and you hold on your own for 20 seconds: a steady ground rush, then flyers from above, then a big one, then a final rush. Shoot the red fuel barrels to blow up whole groups.</dd>
 <dt>Flag</dt><dd>At the end, climb the cliff and man the twin machine gun while the flag goes in. Just hold Fire: the gun swings onto the nearest target by itself. You can still aim it yourself with ↑/↓ (or W/S), or by dragging on the screen. Then the dropship picks you up and you see how the mission went.</dd><dt>Bug holes &amp; factories</dt><dd>A bug hole (or a robot factory on robot planets) keeps spitting out enemies until you blow it up. Shoot it, or use grenades, rockets or a call-in for a quick kill. Each one you close gives points, fills the call-in bar and often drops a pod.</dd><dt>Rescue missions</dt><dd>Pick Hive Rescue or Factory Rescue under the planets. You go indoors (low ceilings, no call-ins: there's no signal underground) to find 3 trapped divers. Shoot open the cocoon or cage, and each one you free follows you and fights beside you. Power-ups sit on the floor in supply crates. At the end you climb a rope out of the hive, or ride the freight lift out of the factory, and see how many divers you saved.</dd><dt>Kill streaks</dt><dd>Kill bugs quickly one after another to build a streak (BUG KILLER x10). Every 10 in a row gives bonus points and call-in charge, and kills in a streak score double.</dd>
 </dl><h2 style="margin-top:18px">Call-in codes</h2><dl>
 <dt>Orbital barrage (10 s of shells from orbit)</dt><dd class="code">↑→↓↓</dd>
@@ -126,7 +126,7 @@ dt{font-weight:700;color:#fff}dd{margin:0;color:var(--dim)}
 </div>
 <script>
 {
-const BUILD='v25 · 2026-12-13'; // bumped automatically by .githooks/pre-commit
+const BUILD='v26 · 2026-12-13'; // bumped automatically by .githooks/pre-commit
 const W=480,H=270,G=232,PX=84;
 const cv=document.getElementById('c'),x=cv.getContext('2d');
 function mkc(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
@@ -858,8 +858,7 @@ function spawn(){const s=S,d=s.d+150*(s.lv-1),r=Math.random(),X=W+6;
 function bAim(ox,oy){const b=S.boss;if(!b||b.dead)return 0;let tx,ty;if(b.open){tx=b.x+78;ty=b.y+22}else if(b.st==='wind'){tx=b.x+20;ty=b.y+86}else return 0;const dx=tx-ox;if(dx<40)return 0;const sl=(ty-oy)/dx;return Math.abs(sl)<.75?sl:0}
 function boomS(){tone(70,.6,'sawtooth',.06,40)}
 function startHold(){const s=S;s.hold={t:20,mx:20,sb:{x:PX+40,hp:30,mx:30},bar:[{x:PX+150,hp:2},{x:PX+235,hp:2}]};
- s.mates=[{x:PX-46,y:-90,fall:1,cd:.5,fl:0,an:0,n:'BRAVO',up:0},{x:PX-80,y:-170,fall:1,cd:.8,fl:0,an:0,n:'CHARLIE',up:44}];
- s.pods.push({x:PX-2,y:-60,vy:420,type:'sup',land:0});say('HOLD THE LINE! REINFORCEMENTS INBOUND',3);tone(300,.6,'sawtooth',.05,600);s.sp=2}
+ s.pods.push({x:PX-2,y:-60,vy:420,type:'sup',land:0});say('HOLD THE LINE! THEY\'RE COMING!',3);tone(300,.6,'sawtooth',.05,600);s.sp=2}
 function carpet(bx,gy){const s=S;explode(bx,gy-14,40,0);part(bx,gy-2,12,s.bot?'#5a5e6b':'#8a3e1a',200,.7,500,3);s.shake=Math.max(s.shake,.45);
  s.en.forEach(e=>{if(!e.dead&&Math.abs(e.x+e.w/2-bx)<38)hurtE(e,99,1)});s.eb.forEach(e=>{if(!e.wave&&Math.abs(e.x-bx)<40)e.dead=1});
  s.obs.forEach(o=>{const ox=o.wx-s.scroll;if(!o.dead&&OBS[o.k].hp&&Math.abs(ox+12-bx)<36){o.dead=1;gibs(ox+12,gAt(o.wx)-12,4,1);if(o.k==='mine')explode(ox+16,gAt(o.wx)-6,30,0)}});
@@ -898,12 +897,13 @@ if(p.blk){tgt=0;s.spd+=(0-s.spd)*Math.min(1,t*6)}
  if(s.indoor)s.call=0;else if(s.call<1){s.call=Math.min(1,s.call+t/20)}else if(!s.callTold){s.callTold=true;say(touch?'CALL-IN READY! TAP CALL-IN':'CALL-IN READY! PRESS Q',2.5);SFX.pick()}
  if(!s.hold&&!s.end&&!s.boss&&!s.warn&&s.holds.length&&s.d>=s.holds[0]){s.holds.shift();startHold()}
  const hl=s.hold;if(hl){const el=hl.mx-hl.t;
-  if(el>2&&!hl.c1&&s.mates[0]){hl.c1=1;shout(s.mates[0],oneOf(['CONTACT FRONT!','HERE THEY COME!','WEAPONS FREE!']))}
-  if(el>9&&!hl.c2&&s.mates[1]){hl.c2=1;shout(s.mates[1],oneOf(['RELOADING!','KEEP FIRING!','THEY JUST KEEP COMING!']))}
-  if(el>6&&!hl.w2){hl.w2=1;if(s.mates[1])shout(s.mates[1],s.bot?'DRONES, HIGH!':'FLYERS, HIGH!');say(s.bot?'DRONES OVERHEAD!':'FLYERS INCOMING!',2);for(let i=0;i<3;i++){const al=G-rnd(110,180);addBug(s.bot?'dr':'fl',{x:W+20+i*55,y:al,by:al,hp:3,v:rnd(55,75),score:30,ph:rnd(0,6),alt:1})}}
-  if(el>12&&!hl.w3){hl.w3=1;s.shake=.5;boomS();if(s.mates[0])shout(s.mates[0],'BIG ONE! FOCUS FIRE!');if(s.bot){say('HEAVY INCOMING! BREAK ITS SHIELD',2.5);addBug('hv',{x:W+10,hp:22,sh:8,v:16,score:100})}else{say('CHARGER INCOMING!',2.5);addBug('br',{x:W+10,hp:20,v:26,score:80})}}
+  if(el>2&&!hl.c1){hl.c1=1;shout(null,oneOf(['CONTACT FRONT!','HERE THEY COME!','WEAPONS FREE!']))}
+  if(el>9&&!hl.c2){hl.c2=1;shout(null,oneOf(['RELOADING!','KEEP FIRING!','THEY JUST KEEP COMING!']))}
+  if(el>6&&!hl.w2){hl.w2=1;shout(null,s.bot?'DRONES, HIGH!':'FLYERS, HIGH!');say(s.bot?'DRONES OVERHEAD!':'FLYERS INCOMING!',2);for(let i=0;i<3;i++){const al=G-rnd(110,180);addBug(s.bot?'dr':'fl',{x:W+20+i*55,y:al,by:al,hp:3,v:rnd(55,75),score:30,ph:rnd(0,6),alt:1})}}
+  if(el>12&&!hl.w3){hl.w3=1;s.shake=.5;boomS();shout(null,'BIG ONE! FOCUS FIRE!');if(s.bot){say('HEAVY INCOMING! BREAK ITS SHIELD',2.5);addBug('hv',{x:W+10,hp:22,sh:8,v:16,score:100})}else{say('CHARGER INCOMING!',2.5);addBug('br',{x:W+10,hp:20,v:26,score:80})}}
+  if(el>15.5&&!hl.w4){hl.w4=1;say('FINAL RUSH!',2);shout(null,'LAST WAVE! DON\'T LET UP!');const k=s.bot?'sc':'sw';for(let i=0;i<5;i++)addBug(k,{x:W+8+i*26,hp:s.bot?3:2,v:rnd(60,85),score:s.bot?10:8})}
   hl.bar.forEach(b=>{b.x-=s.spd*t});
-  hl.t-=t;if(hl.t<=0){s.hold=null;say('AREA SECURED! MOVE OUT!',2.5);if(s.mates[1])shout(s.mates[1],'GOOD WORK, DIVER!',2.2);SFX.pick();s.sc+=200*s.lv}}
+  hl.t-=t;if(hl.t<=0){s.hold=null;say('AREA SECURED! MOVE OUT!',2.5);shout(null,'GOOD WORK, DIVER!',2.2);SFX.pick();s.sc+=200*s.lv}}
  if(!s.end&&s.d>=s.mlen&&s.bossDone){s.end={ph:'run'};say(s.indoor?'MAKE FOR THE EXIT SHAFT!':'MAKE FOR THE CLIFF!',2.5)}
  // ending
  const en=s.end;if(en&&en.ph==='plant'){en.p+=t/16;en.sp-=t;en.fs-=t;const mg=en.mg;
@@ -960,7 +960,7 @@ if(p.blk){tgt=0;s.spd+=(0-s.spd)*Math.min(1,t*6)}
   const b=s.boss;if(b&&!b.dead&&!q.hb&&bossZone(b,q.x,q.y)){q.hb=1;hurtB(.25,1)}
   s.obs.forEach(o=>{const ox=o.wx-s.scroll;if(!o.dead&&o.k==='eggs'&&Math.abs(ox+16-q.x)<r+10){o.dead=1;goo(ox+16,gAt(o.wx)-10,10,150)}if(!o.dead&&o.nest&&!q.hn&&Math.abs(ox+30-q.x)<r+26){q.hn=1;nestHit(o,.5)}if(!o.dead&&o.cap&&!q.hn&&Math.abs(ox+16-q.x)<r+18){q.hn=1;capHit(o,.5)}})});s.fl=s.fl.filter(q=>!q.dead)}
  s.en.forEach(e=>{if(e.burn>0&&!e.dead){e.burn-=t;if(Math.random()<.5)s.pt.push({x:e.x+rnd(0,e.w),y:e.y+rnd(0,e.h),vx:rnd(-10,10),vy:rnd(-60,-20),l:.4,c:Math.random()<.5?'#ff7a1a':'#ffcf3a',g:-40,s:2});if(Math.random()<t*4)hurtE(e,.3)}});
- // teammates: drop in by pod for a hold, then fight beside you
+ // teammates: rescued divers who follow and fight beside you
  s.mates.forEach(m=>{const gy=gAt(s.scroll+m.x+8)-46-m.up;
   if(m.fall){m.y+=700*t;if(Math.random()<.9)s.pt.push({x:m.x+8+rnd(-4,4),y:m.y-4,vx:rnd(-20,20),vy:-40,l:.5,c:Math.random()<.5?'#8a8f9c':'#ffcf3a',g:-30,s:3});
    if(m.y>=gy){m.y=gy;m.fall=0;m.pod=m.x-8;s.shake=Math.max(s.shake,.3);part(m.x+8,gy+46,20,s.bot?'#5a5e6b':'#8a3e1a',160,.6,600,3);SFX.ex()}return}
@@ -975,7 +975,7 @@ if(p.blk){tgt=0;s.spd+=(0-s.spd)*Math.min(1,t*6)}
    if(tx!==undefined){const ox=dr.x+20,oy=dr.y+8,dx=tx-ox,dy=ty-oy,m=Math.hypot(dx,dy)||1;s.bl.push({x:ox,y:oy,vx:dx/m*700,vy:dy/m*700,dr:1});dr.cd=.2;tone(1200,.03,'square',.015,600)}}
   if(dr.t<=0){s.drone=null;say('DRONE GONE',1.2)}}
  // spawning
- if(!s.boss&&!s.warn&&!s.end){s.sp-=t;if(s.sp<=0){spawn();s.sp=s.hold?rnd(.55,1):Math.max(.85,3-s.d/350-.15*(s.lv-1))*rnd(.8,1.2)}
+ if(!s.boss&&!s.warn&&!s.end){s.sp-=t;if(s.sp<=0){spawn();s.sp=s.hold?rnd(.35,.6):Math.max(.85,3-s.d/350-.15*(s.lv-1))*rnd(.8,1.2)}
   if(!s.bossDone&&s.d>=s.nextBoss){s.warn=2.6;shout(null,oneOf(s.bot?['TANK! TAKE COVER!','BIG METAL INCOMING!']:['THAT\'S A BIG ONE!','HERE COMES MAMA!']),2.2);if(p.mg>0&&p.wk===2){p.wk=3;p.mg=Math.max(p.mg,14);say('BOSS! FLAMER SWAPPED FOR GRENADES',2.5)};tone(300,.4,'sawtooth',.05,150)}}
  if(s.warn>0){s.warn-=t;if(s.warn<=0){s.warn=0;const hp=80+40*s.bossN;s.boss={x:W+20,y:G-114,hp,mx:hp,t:0,hit:0,st:'idle',at:2,lift:0,open:false,oc:3};say('SHOOT THE GLOWING SPOTS!',3)}}
  if(!s.end){s.podT-=t;if(s.podT<=0&&!s.indoor){s.podT=rnd(16,24);s.pods.push({x:rnd(330,420),y:-40,vy:420,type:(r=>r<.27?'mg':r<.5?(s.boss?'gl':'fl'):r<.72?'gl':'rk')(Math.random()),land:0})}}
@@ -1046,7 +1046,7 @@ if(p.blk){tgt=0;s.spd+=(0-s.spd)*Math.min(1,t*6)}
   if(o.y>gAt(s.scroll+o.x)){o.dead=1;part(o.x,o.y,4,'#8a3e1a',70,.25);if(o.rk)explode(o.x,o.y,46,12);if(o.gr)explode(o.x,o.y-6,40,6);return}
   if(obsShot(o)){o.dead=1;return}
   if(s.hold){for(const bb of s.hold.bar){if(bb.hp>0&&o.x+8>=bb.x&&o.x<=bb.x+12&&o.y>=gAt(s.scroll+bb.x+6)-20){o.dead=1;bb.hp--;part(o.x,o.y,4,'#ffcf3a',90,.2);if(bb.hp<=0){const gy=gAt(s.scroll+bb.x+6);explode(bb.x+6,gy-12,58,10);part(bb.x+6,gy-10,30,'#ff7a1a',260,.8,200,3);s.en.forEach(e=>{if(!e.dead&&Math.abs(e.x+e.w/2-bb.x)<62)hurtE(e,8,1)});say('KABOOM!',1)}return}}}
-  for(const e of s.en){if(e.dead||e.emerge)continue;const hb=foeBox(e);if(s.end&&hb.x>W-8)continue;if(o.x+8>=hb.x&&o.x<=hb.x+hb.w&&o.y+2>=hb.y&&o.y<=hb.y+hb.h){o.dead=1;if(o.rk){explode(o.x,o.y,46,12);return}if(o.gr){explode(o.x,o.y,40,6);return}
+  for(const e of s.en){if(e.dead||e.emerge)continue;const hb=foeBox(e);if((s.end||s.hold)&&hb.x>W-8)continue;if(o.x+8>=hb.x&&o.x<=hb.x+hb.w&&o.y+2>=hb.y&&o.y<=hb.y+hb.h){o.dead=1;if(o.rk){explode(o.x,o.y,46,12);return}if(o.gr){explode(o.x,o.y,40,6);return}
     const R=RIG[e.t],si=R.shield;if(si!==undefined&&!lost(e.m,si)&&o.x+8<e.x+R.P[si].sx2+4){e.sh--;e.hit=.05;part(o.x+6,o.y,5,'#ffcf3a',120,.2,300,2);tone(1400,.03,'square',.02);if(e.sh<=0){breakPart(e,si);say('SHIELD BROKEN!',1)}return}
     hurtE(e,1,0,o.x+6,o.y);return}}
   for(const e of s.eb){if(!e.dead&&!e.wave&&!e.nos&&o.x+6>=e.x&&o.x<=e.x+e.w&&o.y+2>=e.y&&o.y<=e.y+e.h){o.dead=1;e.dead=1;part(e.x+6,e.y+6,12,'#9dff3a',100,.4);if(o.rk)explode(o.x,o.y,46,12);if(o.gr)explode(o.x,o.y,40,6);return}}
