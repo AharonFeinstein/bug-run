@@ -30,7 +30,7 @@ body.fs{overflow:hidden;background:#000}
 body.fs header,body.fs .help{display:none}
 body.fs .cab{position:fixed;inset:0;max-width:none;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));grid-template-rows:auto minmax(0,1fr);align-content:stretch;background:#000}
 body.fs canvas{align-self:center}
-body.fs .lp,body.fs .rp{grid-template-rows:38px minmax(0,1fr)}
+body.fs .rp{grid-template-rows:38px minmax(0,1fr)}body.fs .lp{grid-template-rows:38px 38px minmax(0,1fr)}
 .cab{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"c c" "l r";gap:12px;user-select:none;-webkit-user-select:none}
 canvas{grid-area:c}.lp{grid-area:l}.rp{grid-area:r}
 .lp,.rp{display:grid;gap:10px}.lp{grid-template-columns:2fr 1fr}.rp{grid-template-columns:1fr 1fr 2fr}
@@ -38,17 +38,17 @@ canvas{grid-area:c}.lp{grid-area:l}.rp{grid-area:r}
  header{display:none}
  .cab{max-width:none;min-height:100svh;padding:8px;grid-template-columns:minmax(80px,1fr) auto minmax(80px,1fr);grid-template-areas:"l c r";align-items:stretch}
  canvas{height:min(calc(100svh - 16px),calc((100vw - 200px)*9/16));width:auto;align-self:center;border-width:2px}
- .lp{grid-template-columns:1fr;grid-template-rows:38px 2fr 1fr}.rp{grid-template-columns:1fr;grid-template-rows:38px 1fr 1fr 2fr}
+ .lp{grid-template-columns:1fr;grid-template-rows:38px 38px 2fr 1fr}.rp{grid-template-columns:1fr;grid-template-rows:38px 1fr 1fr 2fr}
 }
 @media (orientation:landscape){
  body.fs .cab{grid-template-columns:minmax(80px,1fr) auto minmax(80px,1fr);grid-template-areas:"l c r";grid-template-rows:minmax(0,1fr)}
  body.fs canvas{height:min(calc(100svh - 24px),calc((100vw - 200px)*9/16));width:auto;border-width:2px}
- body.fs .lp{grid-template-columns:1fr;grid-template-rows:38px 2fr 1fr}body.fs .rp{grid-template-columns:1fr;grid-template-rows:38px 1fr 1fr 2fr}
+ body.fs .lp{grid-template-columns:1fr;grid-template-rows:38px 38px 2fr 1fr}body.fs .rp{grid-template-columns:1fr;grid-template-rows:38px 1fr 1fr 2fr}
 }
 button{font:11px/1.3 "Press Start 2P",monospace;min-height:64px;padding:8px;border:0;border-radius:12px;background:#3a2a20;color:#fff;box-shadow:inset 0 -5px #0007;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
 button.on{transform:translateY(3px);box-shadow:inset 0 -2px #0007;filter:brightness(1.25)}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#bj{background:var(--blue)}#bf{background:var(--red)}#br{background:#5b4a2e}#bb{background:#2e5f8a}#bc{background:#2c6b5a}
+#bj{background:var(--blue)}#bf{background:var(--red)}#br{background:#5b4a2e}#bb{background:#2e5f8a}#bc{background:#2c6b5a}#bp{background:#3a3240}.sm small{display:inline;margin:0 0 0 8px}
 button small{display:block;font-size:8px;opacity:.7;margin-top:6px}
 .help{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;padding-top:26px;padding-bottom:40px}
 .help section{background:var(--panel);border-radius:12px;padding:16px 18px}
@@ -61,21 +61,21 @@ dt{font-weight:700;color:#fff}dd{margin:0;color:var(--dim)}
 #inst{text-align:center;margin:4px auto 10px;max-width:960px}#inst button{min-height:40px;padding:0 18px;font-size:10px;background:#2e6b4f}#insth{font:13px/1.5 system-ui,sans-serif;color:#f4e6c8;background:#2a1d16;border-radius:8px;padding:10px 14px;margin:8px auto 0;max-width:520px}
 @media (pointer:coarse){
  button{min-height:44px;font-size:9px;padding:4px;border-radius:10px;box-shadow:inset 0 -4px #0007}
- button small{display:none}
+ button small,.sm small{display:none}
  .sm{min-height:28px;font-size:7px}
  header{padding-top:10px;padding-bottom:8px}h1{font-size:22px}
  .cab{padding-inline:4px;gap:8px}.lp,.rp{gap:6px}
  #inst{margin:2px auto 6px}
 }
 @media (pointer:coarse) and (orientation:portrait){
- .lp{grid-template-columns:1fr 1fr;grid-template-rows:28px 52px 44px}#bj,#bb{grid-column:1/-1}
+ .lp{grid-template-columns:1fr 1fr;grid-template-rows:28px 28px 52px 44px}#bj,#bb{grid-column:1/-1}
  .rp{grid-template-columns:1fr 1fr;grid-template-rows:28px 52px 44px}#bf{grid-row:2;grid-column:1/-1}#bc,#br{grid-row:3}
 }
 @media (pointer:coarse) and (orientation:landscape){
  #inst{display:none!important}
  .cab,body.fs .cab{grid-template-columns:minmax(58px,1fr) auto minmax(58px,1fr);padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));gap:6px}
  canvas,body.fs canvas{height:min(calc(100svh - 8px),calc((100vw - 128px)*9/16));width:auto;border-width:1px;box-shadow:0 0 0 2px #4a3022}
- .lp,body.fs .lp{grid-template-rows:28px 2fr 1fr}.rp,body.fs .rp{grid-template-rows:28px 1fr 1fr 2fr}
+ .lp,body.fs .lp{grid-template-rows:28px 28px 2fr 1fr}.rp,body.fs .rp{grid-template-rows:28px 1fr 1fr 2fr}
 }
 </style>
 </head>
@@ -83,7 +83,7 @@ dt{font-weight:700;color:#fff}dd{margin:0;color:var(--dim)}
 <header><h1>Bug Run</h1><p>Keep running. Jump, shoot, squash the bugs, call in help from orbit.</p></header>
 <div id="inst" hidden><button id="bi">📲 Install as app</button><p id="insth" hidden></p></div>
 <div class="cab">
-<div class="lp"><button id="bm" class="sm">Music: on</button><button id="bj" data-a="jump">Jump<small>Space / W</small></button><button id="bb" data-a="block">Block<small>B / Shift</small></button></div>
+<div class="lp"><button id="bm" class="sm">Music: on</button><button id="bp" class="sm">Pause<small>P</small></button><button id="bj" data-a="jump">Jump<small>Space / W</small></button><button id="bb" data-a="block">Block<small>B / Shift</small></button></div>
 <canvas id="c" width="480" height="270" aria-label="Bug Run game screen"></canvas>
 <div class="rp"><button id="bs" class="sm">Full screen</button><button id="bc" data-a="call">Call-in<small>Q</small></button><button id="br" data-a="rk">Rocket<small>E</small></button><button id="bf" data-a="fire">Fire<small>hold J / F</small></button></div>
 </div>
@@ -95,7 +95,7 @@ dt{font-weight:700;color:#fff}dd{margin:0;color:var(--dim)}
 <dt>Rocket</dt><dd>E, or the Rocket button on the right. One big boom per rocket.</dd>
 <dt>Call-in</dt><dd>Q once the green bar has enough charge. The game pauses: type the code with arrow keys, or tap the on-screen arrows, or swipe. Each call-in costs part of the bar (the ticks on it): Resupply half, Eagle strafe and Orbital barrage most of it, the Mech all of it.</dd>
 <dt>Mech</dt><dd>Call-in code ↓ ← ↑ → →. A mech drops in and you climb aboard for 20 seconds. Hold Fire for its laser, which also launches a pair of homing missiles every second or so (at flyers first, then anything on the ground, then the boss). It stomps what it walks into. Its armour (yellow bar) takes the hits instead of your hearts.</dd>
-<dt>Pause</dt><dd>P</dd>
+<dt>Pause</dt><dd>P, or the Pause button above Jump. Press again to carry on.</dd>
 <dt>Music</dt><dd>M, or the Music button.</dd>
 <dt>Phone</dt><dd>Starting a game goes full screen. Turn the phone sideways. On iPhone, Share → Add to Home Screen gives the truest full screen.</dd>
 </dl></section>
@@ -126,16 +126,16 @@ dt{font-weight:700;color:#fff}dd{margin:0;color:var(--dim)}
 </dl></section>
 </div>
 <!-- game code: classic scripts sharing one global scope, run in this order (see CLAUDE.md) -->
-<script src="js/core.js?v=33"></script>
-<script src="js/art-units.js?v=33"></script>
-<script src="js/art-painted.js?v=33"></script>
-<script src="js/art-world.js?v=33"></script>
-<script src="js/art-robots.js?v=33"></script>
-<script src="js/audio.js?v=33"></script>
-<script src="js/game.js?v=33"></script>
-<script src="js/draw.js?v=33"></script>
-<script src="js/input.js?v=33"></script>
-<script async src="js/bugart-data.js?v=33"></script>
+<script src="js/core.js?v=34"></script>
+<script src="js/art-units.js?v=34"></script>
+<script src="js/art-painted.js?v=34"></script>
+<script src="js/art-world.js?v=34"></script>
+<script src="js/art-robots.js?v=34"></script>
+<script src="js/audio.js?v=34"></script>
+<script src="js/game.js?v=34"></script>
+<script src="js/draw.js?v=34"></script>
+<script src="js/input.js?v=34"></script>
+<script async src="js/bugart-data.js?v=34"></script>
 <script>// service worker (sw.js): once it's running, hand it the files this page loaded so it can save them for next time
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{
  const u=[location.href.split('#')[0],...[...document.scripts].map(s=>s.src),...[...document.querySelectorAll('link[rel=preload],link[rel=manifest],link[rel=icon],link[rel=apple-touch-icon]')].map(l=>l.href)];

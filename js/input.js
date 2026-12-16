@@ -14,6 +14,10 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowup','ar
  if(k==='j'||k==='f'||k==='l'){fireHeld=true}
  if(k==='e')rocket();if(k==='q'||k==='c')openCall();if(k==='r')reload();if(k==='p'||k==='escape')state='pause'});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowup'||k==='w'||k===' ')aimU=false;if(k==='arrowdown'||k==='s')aimD=false;if(k===' '||k==='arrowup'||k==='w'||k==='k')jumpHeld=false;if(k==='j'||k==='f'||k==='l')fireHeld=false;if(k==='b'||k==='shift'||k==='arrowdown'||k==='s')blockHeld=false});
+// Pause button (above Jump): pauses a mission, or resumes it; its label follows the game state
+const bp=document.getElementById('bp');let bpl='';
+bp.addEventListener('click',()=>{if(state==='play'){fireHeld=jumpHeld=blockHeld=false;state='pause'}else if(state==='pause')state='play'});
+setInterval(()=>{const t=state==='pause'?'Resume':'Pause';if(t!==bpl){bpl=t;bp.firstChild.textContent=t}},150);
 addEventListener('blur',()=>{fireHeld=jumpHeld=blockHeld=false;if(state==='play')state='pause'});
 document.querySelectorAll('button[data-a]').forEach(bt=>{const a=bt.dataset.a;
  const up=()=>{bt.classList.remove('on');if(a==='jump')aimU=false;if(a==='rk')aimD=false;if(a==='jump')jumpHeld=false;if(a==='fire')fireHeld=false;if(a==='block')blockHeld=false};
