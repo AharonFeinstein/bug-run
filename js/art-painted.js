@@ -2,6 +2,7 @@
 // Part of Bug Run: plain classic script sharing globals with the other js/ files; load order is set in index.html.
 // ---- bug bodies (and the autocannon) painted with Gemini (sprites below), cut into the same breakable parts as the drawn bugs above,
 // with chunky armoured legs drawn in code so they still walk. The drawn bugs stay in use until the art has loaded ----
+let MECHIMG=null; // the call-in mech's painted torso (BUGART.mk), legs drawn in code by drawMech() in draw.js
 const AL={d:'#2a1208',m:'#b4582a',l:'#e8935a',t:'#ecdcb4',j:'#4a3426'},AF={d:'#160904',m:'#6e3418',l:'#94542e',t:'#9a8a6c',j:'#2a1c14'};
 // an armoured leg: plated thigh out to a spiked knee, dark shin, bone claw
 function aleg(g,ph,r,k,f,c){const s=Math.sin(ph),lift=Math.max(0,Math.cos(ph))*(c.lift??5),sw=c.sw??6,w=c.w,
@@ -74,7 +75,7 @@ function artBugs(I){
    {lay:1,s:[0,0,4]},{lay:1,s:[0,0,4],crit:2,deps:[5]},{lay:1,nw:1,s:[0,0,2]}];
   sprRig(dn?'fd':'fl',I.fl,{w:74,h:dn?50:44,n:8,at:[12,8+T],P,hb:dn?[8,20,58,24]:[8,10,58,24],eye:[14,22+T],
    cut:[[5,[-2,16,10,16,10,28,-2,28]],[4,[-2,-2,14,-2,14,28,-2,28]],[3,[37,-2,52,-2,52,28,37,28]]]})})}
-if(typeof Image!=='undefined'){const I={};Promise.all(Object.keys(BUGART).map(k=>{const im=new Image();im.src=BUGART[k];I[k]=im;return im.decode()})).then(()=>{artBugs(I);ACIMG=I.ac;BOIMG=I.bo;bossRig(I.bo);BOS=[0,1,2].map(st=>set([...Array(6)].map((_,i)=>boss(i/6,st))));DV[3]=set([...Array(8)].map((_,i)=>diver(i/8,0,3)).concat([diver(0,1,3)]))}).catch(()=>{})}
+if(typeof Image!=='undefined'){const I={};Promise.all(Object.keys(BUGART).map(k=>{const im=new Image();im.src=BUGART[k];I[k]=im;return im.decode()})).then(()=>{artBugs(I);ACIMG=I.ac;MECHIMG=I.mk;BOIMG=I.bo;bossRig(I.bo);BOS=[0,1,2].map(st=>set([...Array(6)].map((_,i)=>boss(i/6,st))));DV[3]=set([...Array(8)].map((_,i)=>diver(i/8,0,3)).concat([diver(0,1,3)]))}).catch(()=>{})}
 
 // generic chunks for bots: bolts, plates, wires
 const GIBB=[bake(10,6,g=>{rc(g,'#474a52',1,1,8,4);rc(g,'#7f838c',1,1,8,1.4)},.4),bake(8,8,g=>{rc(g,'#2f3138',1,1,6,6);el(g,4,4,1.4,1.4,'#a7abb3')},.4),bake(12,4,g=>ln(g,'#62666f',2,1,2,11,2)),

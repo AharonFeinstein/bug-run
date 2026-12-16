@@ -6,6 +6,7 @@
 //   node tools/smoke.mjs                 # mission 0, 8 seconds
 //   node tools/smoke.mjs --secs 20 --missions all --shot /tmp/shot.png   # missions = PLANETS indexes 0-5, or 'all'
 //   node tools/smoke.mjs --eval "S.p.hp"   # print an expression after the run (game globals are reachable)
+//   node tools/smoke.mjs --setup "S.call=1"  # run an expression right after each mission starts (repeatable)
 //
 // Chromium: $CHROME, else Playwright's cached headless shell / Chromium, else Google Chrome.
 import {spawn} from 'node:child_process';
@@ -19,7 +20,8 @@ import {fileURLToPath} from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), opt = (k, d) => {const i = args.indexOf('--' + k); return i < 0 ? d : args[i + 1]};
 const SECS = +opt('secs', 8), MISSIONS = opt('missions', '0') === 'all' ? [0, 1, 2, 3, 4, 5] : opt('missions', '0').split(',').map(Number), SHOT = opt('shot'), EVALS = [];
-args.forEach((a, i) => {if (a === '--eval') EVALS.push(args[i + 1])});
+const SETUP = [];
+args.forEach((a, i) => {if (a === '--eval') EVALS.push(args[i + 1]); if (a === '--setup') SETUP.push(args[i + 1])});
 
 function findChrome() {
   if (process.env.CHROME) return process.env.CHROME;
@@ -100,6 +102,7 @@ console.log('art: ' + art.map(a => `${a.k} ${a.w}x${a.h}${a.mag ? ' magenta=' + 
 for (const mi of MISSIONS) {
   if (await ev(`typeof pick`) === 'function') {await ev(`state!=='title'&&toTitle()`); await sleep(200); await ev(`pick(${mi})`)}
   await tap('Enter'); await sleep(300);
+  for (const e of SETUP) console.log(`setup ${e} => ${JSON.stringify(await ev(e))}`);
   console.log(`mission ${mi}: state=${await ev(`typeof state!=='undefined'&&state`)}`);
   await key('f', 'keyDown');
   const t0 = Date.now();

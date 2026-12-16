@@ -9,6 +9,8 @@ scripts in `js/` as classic `<script>` tags. Hosted on GitHub Pages; `sw.js` is 
 node tools/smoke.mjs                      # mission 0 for 8 s; exits 1 on any uncaught error or console.error
 node tools/smoke.mjs --missions all --secs 5 --shot /tmp/s.png   # every planet, plus a screenshot to look at
 node tools/smoke.mjs --eval "S.en.length" # print any expression after the run; all game globals are reachable
+node tools/smoke.mjs --setup "setTimeout(()=>{S.call=1;openCall();[...'DLURR'].forEach(dir)},2000)"
+                                          # run code once a mission starts (here: call in the mech once the intro drop is over)
 ```
 
 It serves the folder, drives headless Chromium (Playwright's cached shell, or `$CHROME`) over DevTools, holds fire,
