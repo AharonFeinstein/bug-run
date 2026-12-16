@@ -1,10 +1,12 @@
 #!/bin/sh
-# Bumps the build number shown on the title screen whenever the page or its game code is part of a commit.
-# BUILD lives on its own line in js/core.js.
+# When the page or its game code is part of a commit: bump the build number shown on the title screen (const BUILD
+# in js/core.js) and stamp it onto every js/ script URL in index.html (?v=<n>), so the service worker, which serves
+# saved scripts first, fetches the new build's scripts.
 F=js/core.js
 git diff --cached --name-only | grep -qE '^(index\.html|js/.*\.js)$' || exit 0
 n=$(sed -n "s/^const BUILD='v\([0-9]*\) .*/\1/p" $F)
 [ -n "$n" ] || exit 0
 n=$((n+1)); d=$(date +%Y-%m-%d)
 sed -i.bak "s/^const BUILD='v[0-9]* · [0-9-]*'/const BUILD='v$n · $d'/" $F && rm -f $F.bak
-git add $F
+sed -i.bak -E "s#(src=\"js/[a-z0-9-]+\\.js)(\\?v=[0-9]+)?\"#\\1?v=$n\"#g" index.html && rm -f index.html.bak
+git add $F index.html

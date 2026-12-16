@@ -15,10 +15,11 @@ function aLegs(P,L,wf,wn,o){L.forEach(([r,k,f],i)=>P.push({lay:0,leg:1,s:[r[0],r
  L.forEach(([r,k,f],i)=>P.push({lay:1,leg:1,s:[r[0],r[1],wn*.9],d:(g,ph)=>aleg(g,ph+i*2.1+Math.PI,r,k,f,Object.assign({w:wn},AL,o))}))}
 const circ=(cx,cy,r)=>[...Array(12)].flatMap((_,i)=>[cx+Math.cos(i/12*TAU)*r,cy+Math.sin(i/12*TAU)*r]);
 // d.cut lists [part index, outline in sprite pixels] in priority order; whatever no outline claims is the core
-function sprRig(id,im,d){if(d.h-d.hb[1]<30)d.hb=[d.hb[0],d.h-30,d.hb[2],d.hb[3]+d.hb[1]-(d.h-30)];
+function sprRig(id,im,d){lazy(RIG,id,()=>buildSpr(id,im,d))}
+function buildSpr(id,im,d){if(d.h-d.hb[1]<30)d.hb=[d.hb[0],d.h-30,d.hb[2],d.hb[3]+d.hb[1]-(d.h-30)];
  const{w,h,n,at,cut}=d,R=Object.assign({},d,{id,core:[],parts:[],wd:[],legs:[]}),bob=f=>f%4>1?1:0;
  const path=(g,p)=>{g.beginPath();g.moveTo(p[0]+at[0],p[1]+at[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i]+at[0],p[i+1]+at[1]);g.closePath()};
- const body=(f,keep)=>{const c=mkc(w,h),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.translate(0,bob(f));const j=cut.findIndex(q=>q[0]===keep);
+ const body=(f,keep)=>{const c=mkc(w,h),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.translate(0,bob(f));const j=cut.findIndex(q=>q[0]===keep);
   if(j>=0){g.save();path(g,cut[j][1]);g.clip();g.drawImage(im,at[0],at[1]);g.restore()}else g.drawImage(im,at[0],at[1]);
   g.globalCompositeOperation='destination-out';cut.forEach((q,k)=>{if(j<0||k<j){path(g,q[1]);g.fill()}});
   const id2=g.getImageData(0,0,w,h),a=id2.data;for(let i=3;i<a.length;i+=4)a[i]=a[i]<128?0:255;
@@ -45,7 +46,7 @@ function sprRig(id,im,d){if(d.h-d.hb[1]<30)d.hb=[d.hb[0],d.h-30,d.hb[2],d.hb[3]+
     if(k){p.ws=[Math.round(sx/k),Math.round(sy/k)];if(pass)p.wsj=+Object.keys(nb).sort((a,c)=>nb[c]-nb[a])[0];r=Math.max(2.5,Math.min(r,Math.sqrt(k)*.9,6));break}}
    if(!p.ws)p.nw=1}
   const sz=Math.ceil(r*2+4);R.wd.push(bake(sz,sz,g=>wound(g,sz/2,sz/2,r)))});
- RIG[id]=R}
+ return R}
 function artBugs(I){
  {const P=[];aLegs(P,[[[16,19],[8,13],[3,31]],[[23,20],[23,12],[20,31]],[[30,19],[38,13],[43,31]]],1.8,2.2,{sw:4,lift:3});
   P.push({lay:1,s:[9,19,3],crit:3},{lay:1,s:[39,10,4],crit:1});
@@ -75,7 +76,9 @@ function artBugs(I){
    {lay:1,s:[0,0,4]},{lay:1,s:[0,0,4],crit:2,deps:[5]},{lay:1,nw:1,s:[0,0,2]}];
   sprRig(dn?'fd':'fl',I.fl,{w:74,h:dn?50:44,n:8,at:[12,8+T],P,hb:dn?[8,20,58,24]:[8,10,58,24],eye:[14,22+T],
    cut:[[5,[-2,16,10,16,10,28,-2,28]],[4,[-2,-2,14,-2,14,28,-2,28]],[3,[37,-2,52,-2,52,28,37,28]]]})})}
-if(typeof Image!=='undefined'){const I={};Promise.all(Object.keys(BUGART).map(k=>{const im=new Image();im.src=BUGART[k];I[k]=im;return im.decode()})).then(()=>{artBugs(I);ACIMG=I.ac;MECHIMG=I.mk;BOIMG=I.bo;bossRig(I.bo);BOS=[0,1,2].map(st=>set([...Array(6)].map((_,i)=>boss(i/6,st))));DV[3]=set([...Array(8)].map((_,i)=>diver(i/8,0,3)).concat([diver(0,1,3)]))}).catch(()=>{})}
+// bugart-data.js loads async (it isn't needed for the title screen); whichever of the two files runs second calls loadArt()
+function loadArt(){const I={};Promise.all(Object.keys(BUGART).map(k=>{const im=new Image();im.src=BUGART[k];I[k]=im;return im.decode()})).then(()=>{artBugs(I);ACIMG=I.ac;MECHIMG=I.mk;BOIMG=I.bo;bossRig(I.bo);lazy(window,'BOS',bosFrames);lazy(DV,3,()=>dvSet(3));performance.mark('art')}).catch(e=>console.warn(e)).then(warm)}
+if(typeof BUGART!=='undefined')loadArt();
 
 // generic chunks for bots: bolts, plates, wires
 const GIBB=[bake(10,6,g=>{rc(g,'#474a52',1,1,8,4);rc(g,'#7f838c',1,1,8,1.4)},.4),bake(8,8,g=>{rc(g,'#2f3138',1,1,6,6);el(g,4,4,1.4,1.4,'#a7abb3')},.4),bake(12,4,g=>ln(g,'#62666f',2,1,2,11,2)),
@@ -123,7 +126,7 @@ function boss(f,st){return bake(174,114,g=>{const P=f*TAU;
  [[20,68,2.6],[26,66,2.2],[17,73,2],[24,71,1.8],[29,70,1.5],[21,76,1.5]].forEach(([a,b,r],i)=>el(g,a,b,r,r,st>=2&&i===1?'#5a2814':i%2?'#ff7a1a':'#ffcf3a'));
  el(g,14,90,7,6,'#2e140c');const o=Math.sin(P)*3;poly(g,'#e9dcc0',18,80,3,74+o,5,86+o,18,88);poly(g,'#e9dcc0',18,92,3,98-o,7,103-o,20,96);
  for(let i=0;i<3;i++){const bx=60+i*30,sw=Math.sin(P+i*2+Math.PI)*6;ln(g,'#8a3e1a',7,bx,82,bx-8+sw,60,bx-14+sw,112);ln(g,'#e9dcc0',3,bx-12+sw,98,bx-14+sw,112)}},.45)}
-let BOS=[0,1,2].map(st=>set([...Array(6)].map((_,i)=>boss(i/6,st))));
+const bosFrames=()=>[0,1,2].map(st=>set([...Array(6)].map((_,i)=>boss(i/6,st))));lazy(window,'BOS',bosFrames); // only drawn if the painted boss rig is missing
 
 const SAC=[bake(46,30,g=>{el(g,23,15,20,12,'#5a2814');el(g,23,12,18,8,'#8a3e1a');ln(g,'#2e140c',1.6,16,5,15,25);ln(g,'#2e140c',1.6,29,4,30,25);el(g,22,8,9,2,'#c0602a')}),
  bake(46,30,g=>{el(g,23,15,20,12,'#4c9a1a');el(g,23,13,17,9,'#9dff3a');el(g,17,9,5,3,'#d8ff8a');ln(g,'#4c9a1a',1.2,23,5,26,14,22,24);ln(g,'#4c9a1a',1.2,12,14,18,16)})];

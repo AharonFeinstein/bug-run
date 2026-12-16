@@ -49,23 +49,25 @@ function diver(ph,air,mg){return bake(62,47,g=>{
  // helmet
  el(g,21,7,7.2,7,'#24262d');el(g,19,4,4.5,2.2,'#3a3d47');poly(g,'#f2c230',14,5,20,1.2,22,2,16,7.5);rc(g,'#14151a',13.5,9,7,3);
  poly(g,'#0d1216',22,5,29,6,29,10.5,22,10.5);rc(g,'#6fd6ff',24,6.4,3.5,1.3);rc(g,'#3a3d47',22,11,6,3.2);rc(g,'#14151a',23,12,1.2,1.2);rc(g,'#14151a',25,12,1.2,1.2)})}
-const DV=[0,1,2,3].map(mg=>set([...Array(8)].map((_,i)=>diver(i/8,0,mg)).concat([diver(0,1,mg)])));
+const dvSet=mg=>set([...Array(8)].map((_,i)=>diver(i/8,0,mg)).concat([diver(0,1,mg)])),DV=[0,1,2].map(dvSet);lazy(DV,3,()=>dvSet(3)); // 3 = autocannon, rebuilt once its art loads
 const TUBE=bake(28,9,g=>{rc(g,'#3a3d47',1,2,26,5);rc(g,'#5a5e6b',1,2,26,1.4);rc(g,'#f2c230',8,2,3,5);rc(g,'#f2c230',19,2,2,5);rc(g,'#24262d',0,1,3,7);rc(g,'#24262d',25,1,3,7)});
 
 // ---- enemies: every enemy is a rig of separately pre-baked parts (body pieces too), so anything can be
 // blasted off mid-fight with no redrawing at all ----
 const lost=(m,b)=>(m>>b)&1;
-function crop(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
- for(let y=0;y<h;y++)for(let q=0;q<w;q++)if(d[(y*w+q)*4+3]){if(q<x0)x0=q;if(q>x1)x1=q;if(y<y0)y0=y;if(y>y1)y1=y}
+function crop(c){let x0,y0,x1,y1;if(c.bb!==undefined){if(!c.bb)return null;[x0,y0,x1,y1]=c.bb}else{const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data;x0=w;y0=h;x1=-1;y1=-1;
+ for(let y=0;y<h;y++)for(let q=0;q<w;q++)if(d[(y*w+q)*4+3]){if(q<x0)x0=q;if(q>x1)x1=q;if(y<y0)y0=y;if(y>y1)y1=y}}
  if(x1<0)return null;const o=mkc(x1-x0+1,y1-y0+1);o.getContext('2d').drawImage(c,-x0,-y0);return{im:o,fl:flash(o),ox:x0,oy:y0,w:o.width,h:o.height}}
 const wound=(g,X,Y,r)=>{el(g,X,Y,r,r*.8,'#3e1c10');el(g,X,Y,r*.8,r*.62,'#f0943c');el(g,X,Y,r*.55,r*.42,'#9dff3a');el(g,X-r*.2,Y-r*.2,r*.25,r*.2,'#d8ff8a')};
 const woundB=(g,X,Y,r)=>{el(g,X,Y,r,r*.8,'#14151a');el(g,X,Y,r*.6,r*.45,'#ff7a1a');el(g,X-r*.15,Y-r*.15,r*.25,r*.2,'#ffe27a');ln(g,'#d42a20',1,X,Y,X+r*.9,Y+r*1.1);ln(g,'#6fd6ff',1,X,Y,X-r,Y+r*.9)};
 const RIG={};
-function mkRig(id,def){if(def&&def.hb&&def.h-def.hb[1]<30){const top=def.h-30;def=Object.assign({},def,{hb:[def.hb[0],top,def.hb[2],def.hb[3]+def.hb[1]-top]})}const{w,h,n}=def,tex=def.tex??.5,R=Object.assign({},def,{id,core:[],parts:[],wd:[],legs:[]});
+// enemy rigs are lazy (see lazy() in core.js): built on first use or by warm(); painted rigs replace drawn ones unbuilt
+function mkRig(id,def){lazy(RIG,id,()=>buildRig(id,def))}
+function buildRig(id,def){if(def&&def.hb&&def.h-def.hb[1]<30){const top=def.h-30;def=Object.assign({},def,{hb:[def.hb[0],top,def.hb[2],def.hb[3]+def.hb[1]-top]})}const{w,h,n}=def,tex=def.tex??.5,R=Object.assign({},def,{id,core:[],parts:[],wd:[],legs:[]});
  for(let f=0;f<n;f++)R.core.push(crop(bake(w,h,g=>def.core(g,f/n*TAU),tex)));
  def.P.forEach((p,i)=>{if(p.leg)R.legs.push(i);if(p.shield)R.shield=i;const fr=[];for(let f=0;f<n;f++)fr.push(p.st&&f?fr[0]:crop(bake(w,h,g=>p.d(g,f/n*TAU),tex)));R.parts.push(fr);
   const r=p.s[2]*1.35,sz=Math.ceil(r*2+4);R.wd.push(bake(sz,sz,g=>(def.bot?woundB:wound)(g,sz/2,sz/2,r)))});
- RIG[id]=R;return R}
+ return R}
 function drawFoe(e,X,Y){const R=RIG[e.t],f=((Math.floor(e.an)%R.n)+R.n)%R.n,hit=e.hit>0,m=e.m;
  const d=c=>{if(c)x.drawImage(hit?c.fl:c.im,X+c.ox,Y+c.oy)};
  R.P.forEach((p,i)=>{if(!p.lay&&!lost(m,i))d(R.parts[i][f])});d(R.core[f]);

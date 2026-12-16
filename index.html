@@ -12,10 +12,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Bug Run is a pixel-art endless runner shooter. An armoured drop trooper runs forward across an orange bug planet while you jump and shoot crawling, flying and giant boss bugs, grab machine-gun pods, fire rockets and swipe arrow codes to call in orbital strikes, drones and resupply. It plays like a one-button auto-runner inside a retro arcade cabinet frame.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Press Start 2P (SIL Open Font License, fonts/OFL.txt), Latin subset, served from this site */
+@font-face{font-family:'Press Start 2P';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/press-start-2p-latin.woff2) format('woff2')}
 :root{color-scheme:dark;--bg:#1a120e;--ink:#f6e7cf;--dim:#c9b39a;--acc:#ff8a2a;--blue:#2f58b0;--red:#c2401f;--panel:#261a14}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
@@ -126,17 +126,20 @@ dt{font-weight:700;color:#fff}dd{margin:0;color:var(--dim)}
 </dl></section>
 </div>
 <!-- game code: classic scripts sharing one global scope, run in this order (see CLAUDE.md) -->
-<script src="js/core.js"></script>
-<script src="js/art-units.js"></script>
-<script src="js/bugart-data.js"></script>
-<script src="js/art-painted.js"></script>
-<script src="js/art-world.js"></script>
-<script src="js/art-robots.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/game.js"></script>
-<script src="js/draw.js"></script>
-<script src="js/input.js"></script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script src="js/core.js?v=33"></script>
+<script src="js/art-units.js?v=33"></script>
+<script src="js/art-painted.js?v=33"></script>
+<script src="js/art-world.js?v=33"></script>
+<script src="js/art-robots.js?v=33"></script>
+<script src="js/audio.js?v=33"></script>
+<script src="js/game.js?v=33"></script>
+<script src="js/draw.js?v=33"></script>
+<script src="js/input.js?v=33"></script>
+<script async src="js/bugart-data.js?v=33"></script>
+<script>// service worker (sw.js): once it's running, hand it the files this page loaded so it can save them for next time
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{
+ const u=[location.href.split('#')[0],...[...document.scripts].map(s=>s.src),...[...document.querySelectorAll('link[rel=preload],link[rel=manifest],link[rel=icon],link[rel=apple-touch-icon]')].map(l=>l.href)];
+ r.active.postMessage({save:u.filter(x=>x&&x.startsWith(location.origin))})}).catch(()=>{}))</script>
 <script>{const box=document.getElementById('inst'),bi=document.getElementById('bi'),hint=document.getElementById('insth');let ev=null;
 const installed=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);

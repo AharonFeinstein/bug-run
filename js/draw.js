@@ -161,6 +161,6 @@ function won(){shade();txt(S.indoor?'RESCUE COMPLETE!':'PLANET LIBERATED!',W/2,5
  if(S.overT>.8&&Math.floor(performance.now()/450)%2)txt(touch?'TAP FOR THE PLANET MAP':'SPACE FOR THE PLANET MAP',W/2,184,'#5be0a0','center')}
 
 function frame(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;
- if(state==='play'&&!S.code){if(mus&&!mus.trk&&trkSt==='ok')musStop();if(!mus)musStart();if(mus)mus.boss=!!(S.boss&&!S.boss.dead)}else if(mus)musStop();
+ if(state==='play'&&!S.code){if(!mus)musStart()}else if(mus)musStop();
  try{if(state==='play')update(dt);else if(state==='title'){S.scroll+=90*dt;S.t+=dt;bgUpdate(dt)}else if(state==='over'||state==='won'){S.overT+=dt;S.t+=dt*.3;parts(dt);S.shake=Math.max(0,S.shake-dt)}
  draw()}catch(err){console.error(err)}requestAnimationFrame(frame)}

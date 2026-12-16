@@ -12,5 +12,6 @@ There's no build step: `index.html` loads the game code from `js/` as plain scri
 ## Development
 
 - `node tools/smoke.mjs` plays each mission headlessly and fails on any error (needs Node and Chromium or Chrome). `--missions all`, `--secs N`, `--shot file.png`.
-- `git config core.hooksPath .githooks` turns on the hook that bumps the build number on the title screen.
+- `node tools/perf.mjs` measures load time on a slowed-down CPU and network (first visit, repeat visit, offline).
+- `git config core.hooksPath .githooks` turns on the hook that bumps the build number on the title screen and the `?v=` on script URLs (needed: the service worker serves saved scripts first).
 - `CLAUDE.md` maps the code for AI-assisted work.
