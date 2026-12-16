@@ -132,7 +132,8 @@ function drawMech(X,Y,ph,air,m,hit){const hy=Y-20,bob=air?0:(Math.cos(ph*2)>0?1:
  leg(ph,0);
  if(hit){x.globalAlpha=.45;x.fillStyle='#ffffff';x.fillRect(X-24,hy-46+bob,50,46);x.globalAlpha=1}
  if(!m)return;
- if(m.fl>0){const my=hy-15+bob+(m.b?-2:2);x.fillStyle='#ffffff';x.fillRect(X+34,my-2,5,5);x.fillStyle='#ffe27a';x.fillRect(X+39,my-1,6,3)}
+ const z=m.lz;if(z&&z.l>0){const f=Math.floor(S.t*30)%2;x.globalAlpha=.4;ln(x,'#ff2a4a',f?7:5,z.x0,z.y0,z.x1,z.y1);x.globalAlpha=1;ln(x,'#ff5a74',3,z.x0,z.y0,z.x1,z.y1);ln(x,'#fff0f2',1,z.x0,z.y0,z.x1,z.y1);
+  el(x,z.x0,z.y0,3,3,'#ffd0d8');if(z.x1<W)el(x,z.x1,z.y1,3+f,3+f,'#fff0f2')}
  const by=hy-56;x.fillStyle='#000';x.fillRect(X-16,by,32,6);x.fillStyle='#ffcf3a';x.fillRect(X-15,by+1,30*Math.max(0,m.hp)/MECH.hp,2);x.fillStyle='#6fd6ff';x.fillRect(X-15,by+3,30*Math.max(0,m.t)/MECH.t,2)}
 function codePanel(){const c=S.code;shade(.5);x.fillStyle='rgba(0,0,0,.75)';x.fillRect(110,30,260,118);x.fillStyle=c.err>0?'#ff4a3a':'#5be0a0';x.fillRect(110,30,260,3);
  txt('CALL-IN  ·  GAME PAUSED',W/2,40,'#5be0a0','center');txt(touch?'tap the arrows or swipe':'arrow keys · Q to cancel',W/2,54,'#c9a07a','center');
