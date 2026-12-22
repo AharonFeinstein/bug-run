@@ -4,7 +4,7 @@
 // No npm install needed: talks to Chromium over the DevTools protocol with Node's built-in WebSocket.
 //
 //   node tools/smoke.mjs                 # mission 0, 8 seconds
-//   node tools/smoke.mjs --secs 20 --missions all --shot /tmp/shot.png   # missions = PLANETS indexes 0-5, or 'all'
+//   node tools/smoke.mjs --secs 20 --missions all --shot /tmp/shot.png   # missions = PLANETS indexes 0-6 (6 = Experiments), or 'all'
 //   node tools/smoke.mjs --eval "S.p.hp"   # print an expression after the run (game globals are reachable)
 //   node tools/smoke.mjs --setup "S.call=1"  # run an expression right after each mission starts (repeatable)
 //
@@ -13,7 +13,7 @@ import {writeFile} from 'node:fs/promises';
 import {open, sleep} from './browser.mjs';
 
 const args = process.argv.slice(2), opt = (k, d) => {const i = args.indexOf('--' + k); return i < 0 ? d : args[i + 1]};
-const SECS = +opt('secs', 8), MISSIONS = opt('missions', '0') === 'all' ? [0, 1, 2, 3, 4, 5] : opt('missions', '0').split(',').map(Number), SHOT = opt('shot'), EVALS = [];
+const SECS = +opt('secs', 8), MISSIONS = opt('missions', '0') === 'all' ? [0, 1, 2, 3, 4, 5, 6] : opt('missions', '0').split(',').map(Number), SHOT = opt('shot'), EVALS = [];
 const SETUP = [];
 args.forEach((a, i) => {if (a === '--eval') EVALS.push(args[i + 1]); if (a === '--setup') SETUP.push(args[i + 1])});
 

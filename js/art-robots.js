@@ -61,7 +61,8 @@ const PROPB=[bake(48,22,g=>{poly(g,'#2a1c18',2,21,6,12,14,10,20,4,34,4,40,10,46,
 // planets
 const PLANETS=[{n:'HIVE PRIME',bot:0,zone:0,tier:0,c:'#c4622c',c2:'#5a2814'},{n:'SPORE MOON',bot:0,zone:2,tier:1,c:'#6ecb2a',c2:'#2e5a12'},
  {n:'BROKEN CITY',bot:1,zone:0,tier:0,c:'#d42a20',c2:'#4a1210'},{n:'ASH CITY',bot:1,zone:1,tier:1,c:'#7f838c',c2:'#24262d'},
- {n:'HIVE RESCUE',bot:0,zone:0,tier:1,c:'#8a3e1a',c2:'#2c120e',indoor:1},{n:'FACTORY RESCUE',bot:1,zone:0,tier:1,c:'#5a5e6b',c2:'#14151a',indoor:1}];
+ {n:'HIVE RESCUE',bot:0,zone:0,tier:1,c:'#8a3e1a',c2:'#2c120e',indoor:1},{n:'FACTORY RESCUE',bot:1,zone:0,tier:1,c:'#5a5e6b',c2:'#14151a',indoor:1},
+ {n:'EXPERIMENTS',bot:0,zone:0,tier:0,c:'#6fd6ff',c2:'#2e3f66',exp:1}]; // exp: played in js/behind.js
 const PLI=PLANETS.map((p,i)=>bake(48,48,g=>{el(g,24,24,22,22,p.c2);el(g,21,21,18,18,p.c);for(let k=0;k<4;k++)rc(g,p.c2,6,10+k*9,36,2);el(g,16,15,5,3,'#ffffff');
  if(p.bot)for(let k=0;k<8;k++)rc(g,'#ffcf3a',12+(k*13)%24,16+(k*7)%22,2,2);else for(let k=0;k<5;k++)el(g,12+(k*11)%26,14+(k*9)%24,2.5,2,p.c2)},.5));
 let LIB=[0,0,0,0];try{const v=JSON.parse(localStorage.getItem('bugrun-lib')||'null');if(Array.isArray(v))LIB=v.concat([0,0,0,0]).slice(0,4).map(n=>+n||0)}catch(e){}

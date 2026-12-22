@@ -1,12 +1,10 @@
-// Behind-the-back charge (prototype): part-way through an outdoor mission the camera swings round behind the trooper for
-// BHC.T seconds of running into the screen over open ground, then swings back. The side-on world is frozen meanwhile.
+// The Experiments level (the last card on the planet map): seen from behind the trooper, running into the screen over open
+// ground. BHC.st stages of BHC.T seconds, each in one planet's look, each ending in a stampede. It never runs the side-on game.
 // Part of Bug Run: plain classic script sharing globals with the other js/ files; load order is set in index.html.
-// S.bh holds it all; S.bh.ph: 'in' (side view, slow motion, zoom) -> 'run' (behind view) -> 'out' (side view, zoom back).
-// Behind-view space: X sideways (0 = middle of the field, the trooper roams +-BHC.roam), y height above ground, z distance ahead of the trooper (z = 0).
-// Add ?behind to the page address to meet the charge a few seconds into each mission.
-const BHC={T:15,sw:.55,hz:104,gy:238,d:130,roam:175,v:225,far:1150};
-const bhDir={L:0,R:0}; // left/right keys held (set in input.js)
-const bhAt=ml=>/[?&]behind\b/.test(location.search)?20:Math.round(ml*.42);
+// S.bh holds it all (null in every other level); start() calls bhEnter(), then update() and draw() hand over to bhUpdate / bhDraw.
+// Space: X sideways (0 = middle of the field, the trooper roams +-BHC.roam), y height above ground, z distance ahead (trooper at 0).
+const BHC={T:15,st:[0,2,1,3],hz:104,gy:238,d:130,roam:175,v:225,far:1150};
+const bhDir={L:0,R:0,s:0}; // left/right keys held, and the touch joystick's tilt -1..1 (set in input.js)
 // ---- sprites, drawn in code (placeholders for painted art): the trooper from behind, enemies from the front ----
 function bhDiver(ph,air){return bake(52,64,g=>{const st=Math.sin(ph*TAU),bob=air?0:Math.abs(st)*2;
  const leg=s=>{const l=air?(s<0?.9:.35):Math.max(0,s*st),fx=26+s*(6+l),fy=59-l*15;ln(g,'#24262d',8,26+s*5,38-bob,26+s*(7+l*2),48-l*5);ln(g,'#14151a',7,26+s*(7+l*2),48-l*5,fx,fy-3);rc(g,'#f2c230',23+s*(7+l*2),46-l*5,6,2);
@@ -52,15 +50,12 @@ for(const[k,c,tr]of[['b',['#43200f','#3a1a10','#552816','#4c2512'],['#6a3018','#
  lazy(BHA,'t'+k,()=>{const q=mkc(400,256),g=q.getContext('2d');bhBlobs(g,400,150,tr,48,30,.22,21,230);bhBlobs(g,400,170,[c[1],tr[1],c[2]],7,4,.7,31,270);return q})}
 
 // ---- state ----
-function bhReady(){const s=S,p=s.p;return s.d>=s.bhD&&s.d<s.mlen-40&&!s.hold&&!s.end&&!s.boss&&!s.warn&&!s.barr&&!s.eagle&&!s.beams.length&&!p.mech&&!s.mdrop&&p.g&&p.hp>0
- &&!s.obs.some(o=>o.nest&&!o.dead&&o.wx-s.scroll<W&&o.wx-s.scroll>-20)}
-function bhStart(){S.bhD=1e9;S.bh={ph:'in',t:0};tone(700,.7,'sawtooth',.05,90);shout(null,oneOf(['THEY\'RE RIGHT AHEAD!','STRAIGHT THROUGH THEM!','CHARGE!']))}
-function bhClear(){for(const k of['en','eb','bl','bur','ds','gib','pt'])S[k]=[];S.fl=null}
-function bhEnter(){const s=S;s.bh={ph:'run',t:0,X:0,tx:0,vx:0,y:0,vy:0,dj:1,dist:0,cam:0,yaw:1,bend:0,hx:0,an:0,wt:.5,n:0,prT:0,hits:0,foes:[],ob:[],sh:[],eb:[],pr:[],pt:[],spd0:s.spd};bhClear();s.spd=0;s.p.blk=false;s.p.flip=0;s.bub=[];
- for(let z=40;z<BHC.far;z+=45)bhProp(z);say(touch?'DRAG LEFT OR RIGHT TO MOVE!':'MOVE WITH THE LEFT / RIGHT ARROWS!',3)}
-function bhLeave(){const s=S,b=s.bh;bhClear();s.spd=b.spd0;s.sp=1.4;s.p.inv=Math.max(s.p.inv,1);jumpQ=0;s.callTold=true;s.sc+=200*s.lv+(b.hits?0:200);say(b.hits?'BROKE THROUGH! +'+200*s.lv:'UNTOUCHED! +'+(200*s.lv+200),2.5);SFX.pick();s.bh={ph:'out',t:0}}
-// touch: the trooper follows the finger's sideways movement
-function bhDrag(d){const b=S.bh;if(b&&b.ph==='run')b.tx=Math.max(-BHC.roam,Math.min(BHC.roam,b.tx+d))}
+function bhEnter(){const s=S;s.bh={st:0,X:0,tx:0,vx:0,fj:0,y:0,vy:0,dj:1,dist:0,cam:0,hx:0,an:0,sh:[]};s.spd=0;s.p.blk=false;bhStage();say(touch?'STICK TO MOVE, FLICK UP TO JUMP!':'MOVE WITH THE LEFT / RIGHT ARROWS!',3)}
+// sets up the next stage: that planet's look, an empty field with scenery, a fresh wave script
+function bhStage(){const s=S,b=s.bh,P=PLANETS[BHC.st[b.st++]];s.bot=P.bot;s.zone=P.zone;s.tz=[0,1,2].map(i=>i===P.zone?1:0);s.fx=[];s.lv=b.st;
+ Object.assign(b,{t:0,yaw:1,bend:0,wt:.5,n:0,prT:0,hits:0,foes:[],ob:[],eb:[],sh:[],pr:[],pt:[]});for(let z=40;z<BHC.far;z+=45)bhProp(z)}
+function bhClear(){const s=S,b=s.bh,p=s.p;s.sc+=b.hits?200:400;if(b.st>=BHC.st.length){state='won';s.overT=0;s.shake=0;saveBest();fanfare();return}
+ p.hp=Math.min(5,p.hp+1);const m=b.hits?'STAGE CLEAR! +200':'UNTOUCHED! +400';bhStage();say(m,2.5);SFX.pick()}
 function bhProp(z){const b=S.bh,sd=Math.random()<.5?-1:1,sp=Math.random()<.3;b.pr.push({z,X:sd*rnd(sp?320:250,900),k:sp?-1:Math.floor(rnd(0,S.bot?PROPB.length:3)),s:sp?rnd(1,2.2):rnd(1.4,2.6)})}
 function bhPart(X,y,z,n,c,sp=150,l=.5,s=4){for(let i=0;i<n;i++)S.bh.pt.push({X,y,z,vX:rnd(-sp,sp),vy:rnd(0,sp*1.5),vz:rnd(-sp,sp),l:l*rnd(.6,1.2),c,s})}
 const BHF={a:{hp:2,v:55,h:34,score:10},b:{hp:7,v:20,h:60,score:25},c:{hp:5,v:-90,h:62,score:30}};
@@ -72,8 +67,8 @@ function bhWave(){const b=S.bh,n=b.n++,r=Math.random(),z=Math.min(BHC.far,500+n*
  if(b.t>BHC.T-6.2){b.wt=99;for(let i=0;i<11;i++)bhFoe('a',rnd(-BHC.roam-30,BHC.roam+30),z+i*26);say('STAMPEDE!',2);S.shake=.4;boomS();return}
  b.wt=Math.max(.85,1.2-.03*n-.03*S.lv);
  if(n===0){bhFoe('a',-35,z);bhFoe('a',40,z+90)}
- else if(n===1){rock(rnd(-40,40),1.2);bhFoe('a',oneOf([-1,1])*rnd(70,130),z+60)}
- else if(n===2)pool(0,1);
+ else if(n===1&&b.st===1){rock(rnd(-40,40),1.2);bhFoe('a',oneOf([-1,1])*rnd(70,130),z+60)}
+ else if(n===2&&b.st===1)pool(0,1);
  else if(n===5)b.ob.push({k:'pod',type:oneOf(['mg','fl','gl','sup']),X:free,z});
  else if(r<.3)for(const X of sp)bhFoe('a',X,zz());
  else if(r<.5){bhFoe('b',b.X,z);bhFoe('a',free,z+60)}
@@ -95,38 +90,34 @@ function bhHit(f,n){const b=S.bh;if(f.dead)return;f.hp-=n;f.hit=.07;const c=S.bo
 function bhBoom(X,z,r,n){const b=S.bh;bhPart(X,20,z,22,'#ffcf3a',240,.5,6);bhPart(X,20,z,14,'#ff7a1a',180,.6,7);bhPart(X,20,z,8,'#5a5e6b',90,.9,8);S.shake=Math.max(S.shake,.25);SFX.ex();
  for(const f of b.foes)if(Math.hypot(f.X-X,f.z-z)<r)bhHit(f,n);for(const o of b.ob)if(o.k==='rock'&&Math.hypot(o.X-X,o.z-z)<r)o.dead=1}
 function bhHurt(){if(S.p.inv>0)return;S.bh.hits++;hurtP()}
-// steps the charge; returns how fast the side-on world should run this frame (0 = frozen: the behind view is showing)
-function bhUpdate(dt){const s=S,p=s.p,b=s.bh,t=dt;b.t+=t;
- if(b.ph==='in'){if(b.t<BHC.sw)return .35;bhEnter();return 0}
- if(b.ph==='out'){if(b.t<.7)return .35+.65*b.t/.7;s.bh=null;return 1}
+function bhUpdate(t){const s=S,p=s.p,b=s.bh;b.t+=t;s.pt=[];
  s.t+=t;bgUpdate(t);s.shake=Math.max(0,s.shake-t);if(s.msg&&(s.msg.t-=t)<=0)s.msg=null;if(s.cmbT>0&&(s.cmbT-=t)<=0)s.cmb=0;
- if(b.t>=BHC.T){bhLeave();return 0}
+ if(b.t>=BHC.T)return bhClear();
  const left=BHC.T-b.t,v=(BHC.v+6*Math.min(5,s.lv-1))*Math.min(1,.4+b.t),dz=v*t,RM=BHC.roam;b.fl-=t;
- b.yaw=b.t<.8?(1-b.t/.8)**2:left<.4?(1-left/.4)**2:0;b.bend=Math.sin(b.t*.45)*Math.min(1,b.t/3);b.hx+=b.bend*16*t;b.dist+=dz;b.an+=t*2.3;
+ b.yaw=b.t<.8?(1-b.t/.8)**2:left<.4&&b.st<BHC.st.length?(1-left/.4)**2:0;b.bend=Math.sin(b.t*.45)*Math.min(1,b.t/3);b.hx+=b.bend*16*t;b.dist+=dz;s.d+=dz/20;b.an+=t*2.3;
  // trooper
- const d=bhDir.R-bhDir.L;if(d){b.vx+=(d*270-b.vx)*Math.min(1,t*14);b.tx=b.X+b.vx*.05}else b.vx=Math.max(-560,Math.min(560,(b.tx-b.X)*14));
+ const d=bhDir.s||bhDir.R-bhDir.L;b.fj-=t;if(d){b.vx+=(d*270-b.vx)*Math.min(1,t*14);b.tx=b.X+b.vx*.05}else b.vx=Math.max(-560,Math.min(560,(b.tx-b.X)*14));
  b.X=Math.max(-RM,Math.min(RM,b.X+b.vx*t));b.tx=Math.max(-RM,Math.min(RM,b.tx));b.cam+=(b.X*.72-b.cam)*Math.min(1,t*9);jumpQ-=t;
  if(jumpQ>0&&(b.y<=0||b.dj)){const g=b.y<=0;b.vy=g?345:300;if(!g)b.dj=0;b.y=Math.max(b.y,.1);jumpQ=0;SFX.jump();bhPart(b.X,b.y,0,6,s.bot?'#5a5e6b':'#8a3e1a',70,.3,3)}
- if(b.y>0){b.vy-=(b.vy>0&&!jumpHeld?2200:920)*t;b.y+=b.vy*t;if(b.y<=0){b.y=0;b.vy=0;b.dj=1;bhPart(b.X,0,0,6,s.bot?'#5a5e6b':'#8a3e1a',80,.3,3)}}
+ if(b.y>0){b.vy-=(b.vy>0&&!jumpHeld&&!(b.fj>0)?2200:920)*t;b.y+=b.vy*t;if(b.y<=0){b.y=0;b.vy=0;b.dj=1;bhPart(b.X,0,0,6,s.bot?'#5a5e6b':'#8a3e1a',80,.3,3)}}
  gunTick(t);if(fireHeld&&p.cd<=0)bhFire();
  b.wt-=t;if(b.wt<=0)bhWave();b.prT-=dz;if(b.prT<=0){b.prT=40;bhProp(BHC.far)}
  b.pr.forEach(o=>o.z-=dz);
  for(const o of b.ob){o.z-=dz;const near=Math.abs(o.X-b.X);if(o.dead)continue;
-  if(o.k==='acid'){if(o.z<4&&o.z>-62&&(o.wide||near<o.r*.85)&&b.y<=2){bhHurt();if(state!=='play')return 0;b.y=1;b.vy=330;b.dj=1;bhPart(b.X,2,0,18,'#9dff3a',170,.5,4);tone(200,.3,'sawtooth',.06,80);say(s.bot?'PLASMA!':'ACID!',1)}}
-  else if(o.z<14&&o.z>-16&&near<(o.k==='pod'?46:12+34*o.sc)&&b.y<(o.k==='pod'?70:44*o.sc)){o.dead=1;if(o.k==='pod')podGet(o);else{bhPart(o.X,25,8,18,s.bot?'#5a5e6b':'#8a3e1a',200,.5,6);bhHurt();if(state!=='play')return 0}}}
+  if(o.k==='acid'){if(o.z<4&&o.z>-62&&(o.wide||near<o.r*.85)&&b.y<=2){bhHurt();if(state!=='play')return;b.y=1;b.vy=330;b.dj=1;bhPart(b.X,2,0,18,'#9dff3a',170,.5,4);tone(200,.3,'sawtooth',.06,80);say(s.bot?'PLASMA!':'ACID!',1)}}
+  else if(o.z<14&&o.z>-16&&near<(o.k==='pod'?46:12+34*o.sc)&&b.y<(o.k==='pod'?70:44*o.sc)){o.dead=1;if(o.k==='pod')podGet(o);else{bhPart(o.X,25,8,18,s.bot?'#5a5e6b':'#8a3e1a',200,.5,6);bhHurt();if(state!=='play')return}}}
  for(const f of b.foes){f.hit-=t;f.an+=t*(f.t==='a'?4:2.4);f.z-=(v+f.v)*t;
   if(f.t==='a'&&!f.sw&&f.z<f.zs){f.sw=1;if(Math.random()<.5)f.tx=f.X+Math.max(-80,Math.min(80,b.X-f.X))}
   f.X+=Math.max(-90*t,Math.min(90*t,f.tx-f.X));
   if(f.t==='c'&&f.z<800&&f.z>170){f.cd-=t;if(f.cd<=0){f.cd=rnd(1.3,1.9);b.eb.push({X:f.X,y:26,z:f.z-10,v:135,vX:(b.X-f.X)/(f.z/(v+135))});s.bot?tone(880,.12,'square',.035,220):tone(180,.25,'triangle',.06,380)}}
-  if(!f.done&&f.z<14&&f.z>-24&&Math.abs(f.X-b.X)<42){f.done=1;if(b.y>f.h*.5&&b.vy<0){bhHit(f,3);b.vy=310;b.dj=1;SFX.jump();s.sc+=5}else if(b.y<f.h){bhHurt();if(state!=='play')return 0;bhHit(f,3)}}}
- for(const e of b.eb){e.z-=(v+e.v)*t;e.X+=e.vX*t;if(!e.done&&e.z<10&&e.z>-20&&Math.abs(e.X-b.X)<38){if(b.y<30){e.done=e.dead=1;bhPart(e.X,26,4,12,s.bot?'#ff4040':'#9dff3a',130,.4,4);bhHurt();if(state!=='play')return 0}}}
+  if(!f.done&&f.z<14&&f.z>-24&&Math.abs(f.X-b.X)<42){f.done=1;if(b.y>f.h*.5&&b.vy<0){bhHit(f,3);b.vy=310;b.dj=1;SFX.jump();s.sc+=5}else if(b.y<f.h){bhHurt();if(state!=='play')return;bhHit(f,3)}}}
+ for(const e of b.eb){e.z-=(v+e.v)*t;e.X+=e.vX*t;if(!e.done&&e.z<10&&e.z>-20&&Math.abs(e.X-b.X)<38){if(b.y<30){e.done=e.dead=1;bhPart(e.X,26,4,12,s.bot?'#ff4040':'#9dff3a',130,.4,4);bhHurt();if(state!=='play')return}}}
  for(const o of b.sh){o.pz=o.z;o.z+=o.vz*t;o.X+=(o.vX||0)*t;if(o.l&&(o.l-=t)<=0||o.z>BHC.far-60){o.dead=1;continue}
   let h=null;for(const q of[...b.foes,...b.ob])if(!q.dead&&(q.t||q.k==='rock')&&!(o.hs&&o.hs.has(q))&&Math.abs(q.X-o.X)<44&&q.z<=o.z+8&&q.z>=o.pz-30&&(!h||q.z<h.z))h=q;
   if(!h)continue;if(o.hs)o.hs.add(h);else o.dead=1;
   if(o.rk||o.ac)bhBoom(h.X,h.z,o.rk?170:80,o.rk?12:3);if(h.t)bhHit(h,o.dm);else if(!o.fl){bhPart(o.X,25,h.z-6,3,'#c9ccd3',80,.2,3);tone(1500,.03,'square',.015)}}
  for(const q of b.pt){q.l-=t;q.vy-=700*t;q.X+=q.vX*t;q.y+=q.vy*t;q.z+=q.vz*t-dz;if(q.im)q.r+=q.vr*t;if(q.y<0){q.y=0;q.vy*=-.35;q.vX*=.6}}
- b.pt=b.pt.filter(q=>q.l>0&&q.z>-70);for(const k of['foes','ob','sh','eb','pr'])b[k]=b[k].filter(o=>!o.dead&&o.z>-80);
- return 0}
+ b.pt=b.pt.filter(q=>q.l>0&&q.z>-70);for(const k of['foes','ob','sh','eb','pr'])b[k]=b[k].filter(o=>!o.dead&&o.z>-80)}
 
 // ---- drawing ----
 function bhXY(X,y,z){const b=S.bh,k=BHC.d/(BHC.d+z);return[W/2+(X-b.cam)*k+b.yaw*(1-k)*640+b.bend*(1-k)*(1-k)*45,BHC.hz+(BHC.gy-BHC.hz-y)*k,k]}
@@ -155,10 +146,8 @@ function bhDraw(){const s=S,b=s.bh,p=s.p,BG=s.bot?BGC:BGB,A=BHA[s.bot?'c':'b'],p
  L.push([0,()=>{if(state==='over')return;bhShadow(b.X,0,22/(1+b.y/80));if(p.inv>0&&Math.floor(p.inv*12)%2)return;const[a,c]=bhXY(b.X,b.y,0);x.save();x.translate(R(a),R(c));x.rotate(Math.max(-.16,Math.min(.16,b.vx*.0005)));x.drawImage(BHA.p[b.y>0?8:Math.floor(b.an*8)%8],-26,-61);
   if(b.fl>0){x.fillStyle='#ffe27a';x.fillRect(11,-66,10,8);x.fillStyle='#ffffff';x.fillRect(14,-69,4,9)}x.restore()}]);
  L.sort((a,c)=>c[0]-a[0]).forEach(q=>q[1]());drawEmbers()}
-// side view, just before and after: push the camera in on the trooper
-function bhZoom(){const b=S.bh,e=b.ph==='in'?(b.t/BHC.sw)**2:(1-Math.min(1,b.t/.7))**2,z=1+.7*e,cx=PX+8,cy=S.p.y+24;x.translate(cx+56*e,cy);x.scale(z,z);x.translate(-cx,-cy)}
-// a wall of dust sweeps across and hides each switch of view (fully covering the screen at u = .5)
-function bhWipe(){const b=S.bh;if(!b)return;const t=b.t,u=b.ph==='in'?(t-BHC.sw+.25)/.5:b.ph==='out'||t<.25?.5+t/.5:(t-BHC.T+.25)/.5;if(u<=0||u>=1)return;
+// a wall of dust sweeps across and hides each change of stage (fully covering the screen at u = .5)
+function bhWipe(){const b=S.bh;if(!b)return;const t=b.t,u=t<.25?.5+t/.5:b.st<BHC.st.length?(t-BHC.T+.25)/.5:0;if(u<=0||u>=1)return;
  const E=W+110,X=-E+u*2*E,c=S.bot?['#24262d','#3a3d47','#5a5e6b']:['#43200f','#6a3018','#a54e22'];
  for(let j=2;j>=0;j--){const g=j*22;x.fillStyle=c[j];x.fillRect(X-g,0,W+g*2,H);for(let i=0;i<8;i++)for(const s of[0,1])el(x,X+(s?W+g:-g)+(hsh(i,j+s*9)-.5)*20,i*38+4,20+hsh(i,j)*18,24+hsh(j,i)*8,c[j])}
  for(let i=0;i<40;i++){x.fillStyle=c[i%3];x.fillRect(R(X+hsh(i,5)*W),R(hsh(i,6)*H),R(20+hsh(i,7)*60),3)}}

@@ -19,7 +19,7 @@ addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(KD[k]==='L'||KD[k]==
 const bp=document.getElementById('bp');let bpl='';
 bp.addEventListener('click',()=>{if(state==='play'){fireHeld=jumpHeld=blockHeld=false;state='pause'}else if(state==='pause')state='play'});
 setInterval(()=>{const t=state==='pause'?'Resume':'Pause';if(t!==bpl){bpl=t;bp.firstChild.textContent=t}},150);
-addEventListener('blur',()=>{bhDir.L=bhDir.R=0;fireHeld=jumpHeld=blockHeld=false;if(state==='play')state='pause'});
+addEventListener('blur',()=>{bhDir.L=bhDir.R=0;stkEnd();fireHeld=jumpHeld=blockHeld=false;if(state==='play')state='pause'});
 document.querySelectorAll('button[data-a]').forEach(bt=>{const a=bt.dataset.a;
  const up=()=>{bt.classList.remove('on');if(a==='jump')aimU=false;if(a==='rk')aimD=false;if(a==='jump')jumpHeld=false;if(a==='fire')fireHeld=false;if(a==='block')blockHeld=false};
  bt.addEventListener('pointerdown',e=>{e.preventDefault();au();trkUnlock();bt.classList.add('on');try{bt.setPointerCapture(e.pointerId)}catch(_){}
@@ -33,14 +33,29 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();au();trkUnlock();try{cv
  if(state==='pause'){state='play';return}
  if(state==='title'){const c=cpos(e);for(let k=0;k<PLANETS.length;k++){const q=cardR(k);if(c.x>=q.x&&c.x<=q.x+q.w&&c.y>=q.y&&c.y<=q.y+q.h){if(sel!==k)pick(k);start();return}}return}
  if(state!=='play'){toTitle();return}
- if(S.code){const c=cpos(e);sw={x:e.clientX,y:e.clientY,cx:c.x,cy:c.y,used:false};return}if(mounted()){aimAt(cpos(e));sw={aim:1};return}if(S.bh){sw={x:e.clientX,y:e.clientY,x0:e.clientX,bh:1};return}jumpQ=.12;jumpHeld=true});
+ if(S.code){const c=cpos(e);sw={x:e.clientX,y:e.clientY,cx:c.x,cy:c.y,used:false};return}if(mounted()){aimAt(cpos(e));sw={aim:1};return}if(S.bh&&(touch||e.pointerType==='touch')){stkStart(e);return}jumpQ=.12;jumpHeld=true});
 function aimAt(c){const mg=S.end.mg;mg.man=1.2;mg.a=Math.max(-.95,Math.min(.15,Math.atan2(c.y-(S.p.y+20),Math.max(20,c.x-(PX+24)))))}
-cv.addEventListener('pointermove',e=>{if(sw&&sw.aim&&mounted()){aimAt(cpos(e));return}if(!sw||!(S.code||sw.bh&&S.bh))return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y,th=Math.max(24,cv.clientWidth/20);
- if(sw.bh){// behind-the-back charge: drag sideways to move, flick up to jump
-  bhDrag(dx/cv.clientWidth*W*1.5);sw.x=e.clientX;if(Math.abs(e.clientX-sw.x0)>8)sw.used=true;
-  if(dy<-th){if(!sw.up){sw.up=sw.used=true;jumpQ=.12;jumpHeld=true}}else{if(dy>-th/2)sw.up=false;if(dy>0)sw.y=e.clientY}return}
+cv.addEventListener('pointermove',e=>{if(sw&&sw.aim&&mounted()){aimAt(cpos(e));return}if(!sw||!S.code)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y,th=Math.max(24,cv.clientWidth/20);
  if(Math.hypot(dx,dy)>th){dir(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'));sw.x=e.clientX;sw.y=e.clientY;sw.used=true}});
-const cup=()=>{if(sw&&sw.bh){if(!sw.used&&S.bh)jumpQ=.12;sw=null;jumpHeld=false;return}if(sw&&S.code&&!sw.used){const dx=sw.cx-DPX,dy=sw.cy-DPY;if(Math.hypot(dx,dy)>6)dir(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'))}sw=null;jumpHeld=false};
+const cup=()=>{if(sw&&S.code&&!sw.used){const dx=sw.cx-DPX,dy=sw.cy-DPY;if(Math.hypot(dx,dy)>6)dir(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'))}sw=null;jumpHeld=false};
 cv.addEventListener('pointerup',cup);cv.addEventListener('pointercancel',cup);
+// Experiments level on a touch screen: the buttons give way (body.bhv) to a joystick on the left and Rocket / Fire on
+// the right. The stick springs up wherever the thumb lands, on the left panel or the picture; a quick flick up jumps.
+const pad=document.getElementById('pad'),ring=document.getElementById('ring'),nub=document.getElementById('nub'),STR=34;let stk=null,padOn=false;
+function stkDraw(dx,dy){const m=Math.max(1,Math.hypot(dx,dy)/STR);nub.style.transform=`translate(${dx/m}px,${dy/m}px)`;if(stk){ring.style.left=stk.ox+'px';ring.style.top=stk.oy+'px'}}
+function stkStart(e){if(stk)return;stk={id:e.pointerId,ox:e.clientX,oy:e.clientY,h:[{t:e.timeStamp,y:e.clientY}],up:false,top:0};ring.classList.add('act');stkDraw(0,0)}
+function stkMove(e){if(!stk||e.pointerId!==stk.id)return;const X=e.clientX,Y=e.clientY,t=e.timeStamp;
+ stk.ox=Math.max(X-STR,Math.min(X+STR,stk.ox)); // the base trails a thumb that slides past the rim, so turning back answers at once
+ const s=(X-stk.ox)/STR;bhDir.s=Math.abs(s)<.18?0:s;
+ if(stk.up){stk.top=Math.min(stk.top,Y);if(Y-stk.top>8){stk.up=false;stk.h=[]}}
+ stk.h.push({t,y:Y});stk.h=stk.h.filter(q=>t-q.t<150);
+ if(!stk.up&&Math.max(...stk.h.map(q=>q.y))-Y>20){stk.up=true;stk.top=Y;jumpQ=.12;if(S.bh)S.bh.fj=.4}
+ stkDraw(X-stk.ox,Y-stk.oy)}
+function stkEnd(e){if(e&&(!stk||e.pointerId!==stk.id))return;stk=null;bhDir.s=0;ring.classList.remove('act');ring.style.left=ring.style.top='';nub.style.transform=''}
+pad.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='pause')state='play';try{pad.setPointerCapture(e.pointerId)}catch(_){}stkStart(e)});
+for(const q of[pad,cv]){q.addEventListener('pointermove',stkMove);q.addEventListener('pointerup',stkEnd);q.addEventListener('pointercancel',stkEnd)}
+// called every frame: swaps the two sets of controls when the level starts and ends
+function bhPad(){const on=touch&&(state==='play'||state==='pause')&&!!S.bh;if(on===padOn)return;padOn=on;document.body.classList.toggle('bhv',on);stkEnd();
+ if(on){jumpHeld=blockHeld=false;document.querySelectorAll('.lp button.on').forEach(b=>b.classList.remove('on'))}}
 document.fonts&&document.fonts.load('8px "Press Start 2P"');
 requestAnimationFrame(frame);
