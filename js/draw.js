@@ -6,6 +6,7 @@ function tile(c,f){const cw=c.width,o=Math.floor((S.scroll*f)%cw);for(let X=-o;X
 const R=Math.round;
 function draw(){const s=S,p=s.p;if(state!=='play')genWorld();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;x.save();
  if(s.shake>0)x.translate(R(rnd(-3,3)*s.shake*5),R(rnd(-3,3)*s.shake*5));
+ if(s.bh){if(s.bh.ph==='run'){bhDraw();x.restore();bhWipe();return drawUI()}bhZoom()}
  if(s.indoor){const IB=IND[s.bot?'c':'b'];x.drawImage(IB.sky,0,0);tile(IB.far,.45);tile(IB.mid,.7);x.drawImage(IB.fog,0,G-70)}
  else{const BG=s.bot?BGC:BGB;x.drawImage(BG.sky,0,0);skyFx(0);x.drawImage(SHIP,R(560-(s.t*6+s.scroll*.02)%760),34);
  tile(BG.far,.1);skyFx(1);tile(BG.mid,.3);x.drawImage(BG.fog,0,G-70);skyFx(2)}
@@ -70,7 +71,8 @@ if(s.indoor){exitWall();const g=x.createRadialGradient(PX+10,p.y+22,70,PX+10,p.y
  s.gib.forEach(q=>{const im=q.im||(q.bot?GIBB:GIB)[q.k];x.save();x.translate(R(q.x),R(q.y));x.rotate(q.r);x.drawImage(im,-(im.width>>1),-(im.height>>1));x.restore()});
  s.pt.forEach(q=>{x.fillStyle=q.c;x.fillRect(R(q.x),R(q.y),q.s,q.s)});
  drawAcid();drawEmbers();
- x.restore();
+ x.restore();bhWipe();drawUI()}
+function drawUI(){const s=S;
  if(state==='title')return title();
  hud();
  if(s.code)codePanel();
@@ -114,7 +116,7 @@ function hud(){const s=S,p=s.p;
  if(p.mg>0)txt(['','MG','FLAMER','AUTOCANNON'][p.wk||1]+' '+Math.ceil(p.mg),8,22,['','#f2c230','#ff7a1a','#9dff3a'][p.wk||1]);else if(p.rl>0)txt(Math.floor(s.t*6)%2?'RELOAD':'',8,22,'#ff7a1a');else{txt(String(p.ammo),8,22,p.ammo<8?'#ff7a1a':'#fff');for(let i=0;i<p.ammo;i++){x.fillStyle='#000';x.fillRect(30+i*3,23,2,8);x.fillStyle='#f2c230';x.fillRect(30+i*3,23,2,7)}}
  for(let i=0;i<3;i++){x.globalAlpha=i<p.rk?1:.3;x.drawImage(ROCKET,8+i*19,36);x.globalAlpha=1}
  x.fillStyle='#000';x.fillRect(7,48,72,7);x.fillStyle=s.call>=CMIN?(Math.floor(s.t*4)%2?'#5be0a0':'#d8ff8a'):'#2c6b5a';x.fillRect(8,49,70*s.call,5);x.fillStyle='#000';CALLS.forEach(k=>{if(k.k<1)x.fillRect(8+R(70*k.k),49,1,5)});
- txt(s.indoor?'NO SIGNAL':s.call>=CMIN?(touch?'CALL-IN!':'Q CALL-IN'):'CALL-IN',84,48,s.call>=CMIN?'#5be0a0':'#8a8f9c');
+ txt(s.indoor||s.bh?'NO SIGNAL':s.call>=CMIN?(touch?'CALL-IN!':'Q CALL-IN'):'CALL-IN',84,48,s.call>=CMIN?'#5be0a0':'#8a8f9c');
  txt(String(score()),W-8,8,'#fff','right');txt(s.indoor?PLANETS[s.pl].n+' · DIVERS '+(s.resc||0)+'/3':PLANETS[s.pl].n+' '+s.mission+'/3',W-8,20,'#ffcf3a','right');
  const b=s.boss;if(b&&!b.dead){x.fillStyle='#000';x.fillRect(158,8,164,9);x.fillStyle='#3a3d47';x.fillRect(160,10,160,5);x.fillStyle='#9dff3a';x.fillRect(160,10,160*Math.max(0,b.hp)/b.mx,5);txt(s.bot?'SIEGE TANK':'BIG BUG',W/2,20,'#9dff3a','center')}
  else if(s.hold){const hl=s.hold;x.fillStyle='#000';x.fillRect(158,8,164,9);x.fillStyle='#3a3d47';x.fillRect(160,10,160,5);x.fillStyle='#5be0a0';x.fillRect(160,10,160*(1-hl.t/hl.mx),5);txt('HOLD THE LINE  '+Math.ceil(hl.t),W/2,20,'#5be0a0','center')}

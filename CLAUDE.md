@@ -37,6 +37,7 @@ Run it after anything that adds work at load (new sprites, new files). Reference
 | `js/art-world.js` | Pods, props, icons, bug-planet backgrounds, terrain and obstacles (`genWorld`, `gAt`, `OBS`, `obsUpdate`, `drawTerrain`) |
 | `js/art-robots.js` | Robot side (tank boss, dropship, city), `PLANETS` (mission list), `sel`, indoor rescue levels (`mkIndoor`, `CRATE`) |
 | `js/audio.js` | WebAudio `SFX` and jingles, the m4a soundtrack (`TRKS`, `pickTrack`, `musStart/Stop`: plays only once fully loaded, no chiptune fallback), **and** the full-screen toggle |
+| `js/behind.js` | The behind-the-back charge (prototype): `S.bh` state, `bhUpdate`/`bhDraw`, its code-drawn sprites `BHA`, tuning in `BHC`. Loads before game.js because `reset()` calls `bhAt`. Add `?behind` to the URL to reach it in seconds |
 | `js/game.js` | Game state and simulation: `reset()` builds `S`, `start`, `pick`, combat (`breakPart`, `hurtE`, `hurtP`, `explode`), `spawn`, `update(dt)` |
 | `js/draw.js` | `txt`, `draw()`, HUD, title / game-over / won screens, the `frame()` main loop |
 | `js/input.js` | Keyboard, touch buttons, swipe call-in codes, starts the loop |

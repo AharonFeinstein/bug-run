@@ -95,6 +95,7 @@ dt{font-weight:700;color:#fff}dd{margin:0;color:var(--dim)}
 <dt>Rocket</dt><dd>E, or the Rocket button on the right. One big boom per rocket.</dd>
 <dt>Call-in</dt><dd>Q once the green bar has enough charge. The game pauses: type the code with arrow keys, or tap the on-screen arrows, or swipe. Each call-in costs part of the bar (the ticks on it): Resupply half, Eagle strafe and Orbital barrage most of it, the Mech all of it.</dd>
 <dt>Mech</dt><dd>Call-in code ↓ ← ↑ → →. A mech drops in and you climb aboard for 20 seconds. Hold Fire for its laser, which also launches a pair of homing missiles every second or so (at flyers first, then anything on the ground, then the boss). It stomps what it walks into. Its armour (yellow bar) takes the hits instead of your hearts.</dd>
+<dt>Charge</dt><dd>About halfway through an outdoor mission the camera swings behind you for 15 seconds. Left / Right arrows (or A / D) change lane, or swipe sideways on the game screen; swipe up or tap to jump. Fire, Jump and Rocket work as usual; Block and call-ins don't.</dd>
 <dt>Pause</dt><dd>P, or the Pause button above Jump. Press again to carry on.</dd>
 <dt>Music</dt><dd>M, or the Music button.</dd>
 <dt>Phone</dt><dd>Starting a game goes full screen. Turn the phone sideways. On iPhone, Share → Add to Home Screen gives the truest full screen.</dd>
@@ -126,16 +127,17 @@ dt{font-weight:700;color:#fff}dd{margin:0;color:var(--dim)}
 </dl></section>
 </div>
 <!-- game code: classic scripts sharing one global scope, run in this order (see CLAUDE.md) -->
-<script src="js/core.js?v=34"></script>
-<script src="js/art-units.js?v=34"></script>
-<script src="js/art-painted.js?v=34"></script>
-<script src="js/art-world.js?v=34"></script>
-<script src="js/art-robots.js?v=34"></script>
-<script src="js/audio.js?v=34"></script>
-<script src="js/game.js?v=34"></script>
-<script src="js/draw.js?v=34"></script>
-<script src="js/input.js?v=34"></script>
-<script async src="js/bugart-data.js?v=34"></script>
+<script src="js/core.js?v=35"></script>
+<script src="js/art-units.js?v=35"></script>
+<script src="js/art-painted.js?v=35"></script>
+<script src="js/art-world.js?v=35"></script>
+<script src="js/art-robots.js?v=35"></script>
+<script src="js/audio.js?v=35"></script>
+<script src="js/behind.js?v=35"></script>
+<script src="js/game.js?v=35"></script>
+<script src="js/draw.js?v=35"></script>
+<script src="js/input.js?v=35"></script>
+<script async src="js/bugart-data.js?v=35"></script>
 <script>// service worker (sw.js): once it's running, hand it the files this page loaded so it can save them for next time
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{
  const u=[location.href.split('#')[0],...[...document.scripts].map(s=>s.src),...[...document.querySelectorAll('link[rel=preload],link[rel=manifest],link[rel=icon],link[rel=apple-touch-icon]')].map(l=>l.href)];

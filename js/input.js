@@ -9,6 +9,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowup','ar
  if(state!=='play'){if(k===' '||k==='enter')toTitle();return}
  if(S.code){if(KD[k])dir(KD[k]);else if(k==='escape'||k==='q'||k==='c'){S.code=null}return}
  if(mounted()){if(k==='arrowup'||k==='w'||k===' ')aimU=true;if(k==='arrowdown'||k==='s')aimD=true;if(k==='j'||k==='f'||k==='l')fireHeld=true;return}
+ if(S.bh&&(KD[k]==='L'||KD[k]==='R'))bhMove(KD[k]==='L'?-1:1);
  if(k===' '||k==='arrowup'||k==='w'||k==='k'){jumpQ=.12;jumpHeld=true}
  if(k==='b'||k==='shift'||k==='arrowdown'||k==='s')blockHeld=true;
  if(k==='j'||k==='f'||k==='l'){fireHeld=true}
@@ -32,11 +33,13 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();au();trkUnlock();try{cv
  if(state==='pause'){state='play';return}
  if(state==='title'){const c=cpos(e);for(let k=0;k<PLANETS.length;k++){const q=cardR(k);if(c.x>=q.x&&c.x<=q.x+q.w&&c.y>=q.y&&c.y<=q.y+q.h){if(sel!==k)pick(k);start();return}}return}
  if(state!=='play'){toTitle();return}
- if(S.code){const c=cpos(e);sw={x:e.clientX,y:e.clientY,cx:c.x,cy:c.y,used:false};return}if(mounted()){aimAt(cpos(e));sw={aim:1};return}jumpQ=.12;jumpHeld=true});
+ if(S.code){const c=cpos(e);sw={x:e.clientX,y:e.clientY,cx:c.x,cy:c.y,used:false};return}if(mounted()){aimAt(cpos(e));sw={aim:1};return}if(S.bh){sw={x:e.clientX,y:e.clientY,bh:1};return}jumpQ=.12;jumpHeld=true});
 function aimAt(c){const mg=S.end.mg;mg.man=1.2;mg.a=Math.max(-.95,Math.min(.15,Math.atan2(c.y-(S.p.y+20),Math.max(20,c.x-(PX+24)))))}
-cv.addEventListener('pointermove',e=>{if(sw&&sw.aim&&mounted()){aimAt(cpos(e));return}if(!sw||!S.code)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y,th=Math.max(24,cv.clientWidth/20);
+cv.addEventListener('pointermove',e=>{if(sw&&sw.aim&&mounted()){aimAt(cpos(e));return}if(!sw||!(S.code||sw.bh&&S.bh))return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y,th=Math.max(24,cv.clientWidth/20);
+ if(sw.bh){// behind-the-back charge: swipe sideways to change lane, up to jump
+  if(Math.hypot(dx,dy)>th){if(Math.abs(dx)>Math.abs(dy))bhMove(dx>0?1:-1);else if(dy<0){jumpQ=.12;jumpHeld=true}sw.x=e.clientX;sw.y=e.clientY;sw.used=true}return}
  if(Math.hypot(dx,dy)>th){dir(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'));sw.x=e.clientX;sw.y=e.clientY;sw.used=true}});
-const cup=()=>{if(sw&&S.code&&!sw.used){const dx=sw.cx-DPX,dy=sw.cy-DPY;if(Math.hypot(dx,dy)>6)dir(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'))}sw=null;jumpHeld=false};
+const cup=()=>{if(sw&&sw.bh){if(!sw.used&&S.bh)jumpQ=.12;sw=null;jumpHeld=false;return}if(sw&&S.code&&!sw.used){const dx=sw.cx-DPX,dy=sw.cy-DPY;if(Math.hypot(dx,dy)>6)dir(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'))}sw=null;jumpHeld=false};
 cv.addEventListener('pointerup',cup);cv.addEventListener('pointercancel',cup);
 document.fonts&&document.fonts.load('8px "Press Start 2P"');
 requestAnimationFrame(frame);
