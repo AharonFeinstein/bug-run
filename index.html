@@ -77,14 +77,14 @@ dt{font-weight:700;color:#fff}dd{margin:0;color:var(--dim)}
  canvas,body.fs canvas{height:min(calc(100svh - 8px),calc((100vw - 128px)*9/16));width:auto;border-width:1px;box-shadow:0 0 0 2px #4a3022}
  .lp,body.fs .lp{grid-template-rows:28px 28px 2fr 1fr}.rp,body.fs .rp{grid-template-rows:28px 1fr 1fr 2fr}
 }
-/* touch controls in the Experiments level (body.bhv, set by bhPad in input.js): joystick left, Rocket and Fire right */
+/* touch controls in the Experiments level (body.bhv, set by bhPad in input.js): joystick left; Call-in, Rocket and Fire right */
 #pad{display:none;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:12px;background:#ffffff0a}
 #ring{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:#0006;border:2px solid #f4e6c866;box-sizing:border-box;pointer-events:none}
 #ring.act{position:fixed;z-index:5;border-color:#f2c230}
 #nub{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#f4e6c8b0}#ring.act #nub{background:#f2c230d0}
-body.bhv #pad{display:block}body.bhv #bm,body.bhv #bj,body.bhv #bb,body.bhv #bs,body.bhv #bc{display:none}
+body.bhv #pad{display:block}body.bhv #bm,body.bhv #bj,body.bhv #bb,body.bhv #bs{display:none}
 body.bhv .cab .lp{grid-template-columns:1fr;grid-template-rows:28px minmax(0,1fr)}
-body.bhv .cab .rp{grid-template-columns:1fr;grid-template-rows:1fr 2fr}body.bhv .cab #br{grid-area:1/1}body.bhv .cab #bf{grid-area:2/1}
+body.bhv .cab .rp{grid-template-columns:1fr;grid-template-rows:minmax(44px,.6fr) 1fr 2fr}body.bhv .cab #bc{grid-area:1/1}body.bhv .cab #br{grid-area:2/1}body.bhv .cab #bf{grid-area:3/1}
 @media (orientation:portrait){body.bhv .cab .lp,body.bhv .cab .rp{min-height:170px}}
 </style>
 </head>
@@ -104,7 +104,7 @@ body.bhv .cab .rp{grid-template-columns:1fr;grid-template-rows:1fr 2fr}body.bhv 
 <dt>Rocket</dt><dd>E, or the Rocket button on the right. One big boom per rocket.</dd>
 <dt>Call-in</dt><dd>Q once the green bar has enough charge. The game pauses: type the code with arrow keys, or tap the on-screen arrows, or swipe. Each call-in costs part of the bar (the ticks on it): Resupply half, Eagle strafe and Orbital barrage most of it, the Mech all of it.</dd>
 <dt>Mech</dt><dd>Call-in code ↓ ← ↑ → →. A mech drops in and you climb aboard for 20 seconds. Hold Fire for its laser, which also launches a pair of homing missiles every second or so (at flyers first, then anything on the ground, then the boss). It stomps what it walks into. Its armour (yellow bar) takes the hits instead of your hearts.</dd>
-<dt>Experiments</dt><dd>The last card on the map: a level seen from behind you, four 15-second stages, each ending in a stampede. Hold Left / Right (or A / D) to run anywhere across the field and Space to jump. On a phone the buttons become a joystick on the left (tilt to run, flick up to jump) with Rocket and Fire on the right. No Block or call-ins here.</dd>
+<dt>Experiments</dt><dd>The last card on the map: a level seen from behind you, four 15-second stages, each ending in a stampede. Hold Left / Right (or A / D) to run anywhere across the field and Space to jump. On a phone the buttons become a joystick on the left (tilt to run, tap to jump, tap again for a double jump) with Call-in, Rocket and Fire on the right. Jump onto ledges for supplies; run into one and you slide round it. Call-ins work here too; there's no Block.</dd>
 <dt>Pause</dt><dd>P, or the Pause button above Jump. Press again to carry on.</dd>
 <dt>Music</dt><dd>M, or the Music button.</dd>
 <dt>Phone</dt><dd>Starting a game goes full screen. Turn the phone sideways. On iPhone, Share → Add to Home Screen gives the truest full screen.</dd>
@@ -136,17 +136,17 @@ body.bhv .cab .rp{grid-template-columns:1fr;grid-template-rows:1fr 2fr}body.bhv 
 </dl></section>
 </div>
 <!-- game code: classic scripts sharing one global scope, run in this order (see CLAUDE.md) -->
-<script src="js/core.js?v=38"></script>
-<script src="js/art-units.js?v=38"></script>
-<script src="js/art-painted.js?v=38"></script>
-<script src="js/art-world.js?v=38"></script>
-<script src="js/art-robots.js?v=38"></script>
-<script src="js/audio.js?v=38"></script>
-<script src="js/behind.js?v=38"></script>
-<script src="js/game.js?v=38"></script>
-<script src="js/draw.js?v=38"></script>
-<script src="js/input.js?v=38"></script>
-<script async src="js/bugart-data.js?v=38"></script>
+<script src="js/core.js?v=39"></script>
+<script src="js/art-units.js?v=39"></script>
+<script src="js/art-painted.js?v=39"></script>
+<script src="js/art-world.js?v=39"></script>
+<script src="js/art-robots.js?v=39"></script>
+<script src="js/audio.js?v=39"></script>
+<script src="js/behind.js?v=39"></script>
+<script src="js/game.js?v=39"></script>
+<script src="js/draw.js?v=39"></script>
+<script src="js/input.js?v=39"></script>
+<script async src="js/bugart-data.js?v=39"></script>
 <script>// service worker (sw.js): once it's running, hand it the files this page loaded so it can save them for next time
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{
  const u=[location.href.split('#')[0],...[...document.scripts].map(s=>s.src),...[...document.querySelectorAll('link[rel=preload],link[rel=manifest],link[rel=icon],link[rel=apple-touch-icon]')].map(l=>l.href)];

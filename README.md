@@ -5,7 +5,7 @@ A pixel-art runner shooter. Each mission drops you on a bug planet: run, jump le
 Play: open `index.html` in a browser, or use the GitHub Pages link for this repo.
 
 - **Keyboard:** Space/W jump · hold J/F fire · B/Shift block · E rocket · Q call-in (then arrow keys) · R reload · P pause · M music
-- **Experiments** (last card on the map, seen from behind): hold Left/Right or A/D to run anywhere across the field, Space to jump; on a phone the buttons become a joystick on the left (tilt to run, flick up to jump) with Rocket and Fire on the right.
+- **Experiments** (last card on the map, seen from behind): hold Left/Right or A/D to run anywhere across the field, Space to jump; on a phone the buttons become a joystick on the left (tilt to run, tap to jump, tap again for a double jump) with Call-in, Rocket and Fire on the right. Call-ins work here; Block doesn't.
 - **Phone/tablet:** on-screen buttons (Pause is above Jump). Swipe on the game screen to enter call-in codes. Starting a game goes full screen. Turn the phone sideways.
 
 There's no build step: `index.html` loads the game code from `js/` as plain scripts. The bug bodies and the autocannon were painted with Gemini and are embedded in the page as small images; their legs, the trooper and everything else are drawn in code. The sound effects are made live in the browser, and the soundtrack is the m4a files next to the page.

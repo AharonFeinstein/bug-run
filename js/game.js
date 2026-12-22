@@ -27,7 +27,7 @@ function reset(pi=sel,mission=1,c){const PL=PLANETS[pi],lv=mission+PL.tier,ml=90
 reset(0);
 function drop(){S.intro={ph:'fall',y:-70,t:0};tone(900,1,'sawtooth',.03,120)}
 // builds now (not mid-fight) the lazy sprite sets this planet uses that warm() hasn't reached yet
-function prep(PL){if(PL.exp){['p','b','c','gb','gc','tb','tc'].forEach(k=>void BHA[k]);return}(PL.bot?['sc','tr','hv','dr']:['sw','cr','sp','br','fl','fd','BS']).forEach(k=>void RIG[k]);if(PL.bot)void TANK;if(PL.indoor){void IND[PL.bot?'c':'b'];void PIL[PL.bot?'c':'b']}}
+function prep(PL){if(PL.exp){['p','f','m','b','c','gb','gc','tb','tc'].forEach(k=>void BHA[k]);return}(PL.bot?['sc','tr','hv','dr']:['sw','cr','sp','br','fl','fd','BS']).forEach(k=>void RIG[k]);if(PL.bot)void TANK;if(PL.indoor){void IND[PL.bot?'c':'b'];void PIL[PL.bot?'c':'b']}}
 function start(){if(touch&&!document.body.classList.contains('fs'))enterFS();prep(PLANETS[sel]);reset(sel);musRewind();state='play';if(PLANETS[sel].exp)bhEnter();else drop()}
 function pick(i){sel=(i+PLANETS.length)%PLANETS.length;reset(sel)}
 function toTitle(){if(S.overT<.8)return;state='title';reset(sel)}
@@ -75,8 +75,8 @@ function mechLaser(x0,y0,sl){const s=S,ly=X=>y0+sl*(X-x0);let best=W+20,hit=null
  return{x1:X,y1:Y}}
 function mechOut(wreck){const p=S.p,m=p.mech;if(!m)return;p.mech=null;p.inv=1.2;S.shake=Math.max(S.shake,.4);
  explode(PX+10,p.y+10,wreck?40:20,wreck?6:0);gibs(PX+10,p.y+10,8,1);part(PX+10,p.y,20,'#f2c230',200,.6,400,2);SFX.ex();say(wreck?'MECH DESTROYED!':'MECH POWER OUT',1.5)}
-function openCall(){if(state!=='play'||S.code||S.intro)return;if(S.bh){SFX.bad();say('NO CALL-INS IN THIS LEVEL',1.2);return}if(S.indoor){SFX.bad();say('NO SIGNAL UNDERGROUND',1.2);return}if(S.call<CMIN){SFX.bad();say('CALL-IN NOT READY',1);return}S.code={seq:'',err:0,last:'',lt:0};fireHeld=false;jumpHeld=false;blockHeld=false;SFX.beep()}
-function dir(ch){const c=S.code;if(!c)return;c.last=ch;c.lt=.15;const seq=c.seq+ch,m=CALLS.filter(k=>k.c.startsWith(seq)&&S.call>=k.k);if(!m.length){SFX.bad();c.seq='';c.err=.3;return}c.seq=seq;SFX.beep();const done=m.find(k=>k.c===seq);if(done){S.code=null;S.call=Math.max(0,S.call-done.k);S.callTold=false;SFX.call();done.f();say(done.n+'!')}}
+function openCall(){if(state!=='play'||S.code||S.intro)return;if(S.indoor){SFX.bad();say('NO SIGNAL UNDERGROUND',1.2);return}if(S.call<CMIN){SFX.bad();say('CALL-IN NOT READY',1);return}S.code={seq:'',err:0,last:'',lt:0};fireHeld=false;jumpHeld=false;blockHeld=false;SFX.beep()}
+function dir(ch){const c=S.code;if(!c)return;c.last=ch;c.lt=.15;const seq=c.seq+ch,m=CALLS.filter(k=>k.c.startsWith(seq)&&S.call>=k.k);if(!m.length){SFX.bad();c.seq='';c.err=.3;return}c.seq=seq;SFX.beep();const done=m.find(k=>k.c===seq);if(done){S.code=null;S.call=Math.max(0,S.call-done.k);S.callTold=false;SFX.call();(S.bh?BHCALL[done.n]:done.f)();say(done.n+'!')}}
 function rocket(){const p=S.p;if(state!=='play'||S.code||S.intro)return;if(p.rk<=0){SFX.bad();return}p.rk--;if(S.bh)bhShot({rk:1,vz:900,dm:0});else S.bl.push({x:PX+30,y:p.y+18,vx:200,vy:0,rk:1});SFX.rk()}
 function reload(){const p=S.p;if(p.ammo<30&&p.rl<=0&&p.mg<=0){p.rl=1;SFX.reload()}}
 

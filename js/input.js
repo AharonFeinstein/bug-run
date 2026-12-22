@@ -39,20 +39,21 @@ cv.addEventListener('pointermove',e=>{if(sw&&sw.aim&&mounted()){aimAt(cpos(e));r
  if(Math.hypot(dx,dy)>th){dir(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'));sw.x=e.clientX;sw.y=e.clientY;sw.used=true}});
 const cup=()=>{if(sw&&S.code&&!sw.used){const dx=sw.cx-DPX,dy=sw.cy-DPY;if(Math.hypot(dx,dy)>6)dir(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'))}sw=null;jumpHeld=false};
 cv.addEventListener('pointerup',cup);cv.addEventListener('pointercancel',cup);
-// Experiments level on a touch screen: the buttons give way (body.bhv) to a joystick on the left and Rocket / Fire on
-// the right. The stick springs up wherever the thumb lands, on the left panel or the picture; a quick flick up jumps.
+// Experiments level on a touch screen: the buttons give way (body.bhv) to a joystick on the left and Call-in / Rocket /
+// Fire on the right. The stick springs up wherever the thumb lands, on the left panel or the picture; a quick tap there jumps (tap again
+// in the air for the double jump), and so does a second finger while the first one steers.
 const pad=document.getElementById('pad'),ring=document.getElementById('ring'),nub=document.getElementById('nub'),STR=34;let stk=null,padOn=false;
 function stkDraw(dx,dy){const m=Math.max(1,Math.hypot(dx,dy)/STR);nub.style.transform=`translate(${dx/m}px,${dy/m}px)`;if(stk){ring.style.left=stk.ox+'px';ring.style.top=stk.oy+'px'}}
-function stkStart(e){if(stk)return;stk={id:e.pointerId,ox:e.clientX,oy:e.clientY,h:[{t:e.timeStamp,y:e.clientY}],up:false,top:0};ring.classList.add('act');stkDraw(0,0)}
-function stkMove(e){if(!stk||e.pointerId!==stk.id)return;const X=e.clientX,Y=e.clientY,t=e.timeStamp;
+function stkTap(){if(S.bh&&!S.code&&state==='play'){jumpQ=.12;S.bh.fj=.4}}
+function stkStart(e){if(stk){stkTap();return}stk={id:e.pointerId,ox:e.clientX,oy:e.clientY,x0:e.clientX,y0:e.clientY,t0:e.timeStamp,tap:!S.code};ring.classList.add('act');stkDraw(0,0)}
+function stkMove(e){if(!stk||e.pointerId!==stk.id)return;const X=e.clientX,Y=e.clientY;if(Math.hypot(X-stk.x0,Y-stk.y0)>10)stk.tap=false;
+ if(S.code){// typing a call-in code: each swipe is one arrow
+  if(stk.c!==S.code){stk.c=S.code;stk.cx=X;stk.cy=Y}bhDir.s=0;const dx=X-stk.cx,dy=Y-stk.cy;if(Math.hypot(dx,dy)>26){dir(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'));stk.cx=X;stk.cy=Y}stk.ox=X;stk.oy=Y;stkDraw(0,0);return}
  stk.ox=Math.max(X-STR,Math.min(X+STR,stk.ox)); // the base trails a thumb that slides past the rim, so turning back answers at once
  const s=(X-stk.ox)/STR;bhDir.s=Math.abs(s)<.18?0:s;
- if(stk.up){stk.top=Math.min(stk.top,Y);if(Y-stk.top>8){stk.up=false;stk.h=[]}}
- stk.h.push({t,y:Y});stk.h=stk.h.filter(q=>t-q.t<150);
- if(!stk.up&&Math.max(...stk.h.map(q=>q.y))-Y>20){stk.up=true;stk.top=Y;jumpQ=.12;if(S.bh)S.bh.fj=.4}
  stkDraw(X-stk.ox,Y-stk.oy)}
-function stkEnd(e){if(e&&(!stk||e.pointerId!==stk.id))return;stk=null;bhDir.s=0;ring.classList.remove('act');ring.style.left=ring.style.top='';nub.style.transform=''}
-pad.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='pause')state='play';try{pad.setPointerCapture(e.pointerId)}catch(_){}stkStart(e)});
+function stkEnd(e){if(e&&(!stk||e.pointerId!==stk.id))return;if(e&&e.type==='pointerup'&&stk.tap&&e.timeStamp-stk.t0<250)stkTap();stk=null;bhDir.s=0;ring.classList.remove('act');ring.style.left=ring.style.top='';nub.style.transform=''}
+pad.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='pause'){state='play';return}try{pad.setPointerCapture(e.pointerId)}catch(_){}stkStart(e)});
 for(const q of[pad,cv]){q.addEventListener('pointermove',stkMove);q.addEventListener('pointerup',stkEnd);q.addEventListener('pointercancel',stkEnd)}
 // called every frame: swaps the two sets of controls when the level starts and ends
 function bhPad(){const on=touch&&(state==='play'||state==='pause')&&!!S.bh;if(on===padOn)return;padOn=on;document.body.classList.toggle('bhv',on);stkEnd();

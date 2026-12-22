@@ -115,8 +115,8 @@ function hud(){const s=S,p=s.p;
  for(let i=0;i<Math.max(5,p.hp);i++)x.drawImage(i<p.hp?HEART:HEART0,8+i*13,8);
  if(p.mg>0)txt(['','MG','FLAMER','AUTOCANNON'][p.wk||1]+' '+Math.ceil(p.mg),8,22,['','#f2c230','#ff7a1a','#9dff3a'][p.wk||1]);else if(p.rl>0)txt(Math.floor(s.t*6)%2?'RELOAD':'',8,22,'#ff7a1a');else{txt(String(p.ammo),8,22,p.ammo<8?'#ff7a1a':'#fff');for(let i=0;i<p.ammo;i++){x.fillStyle='#000';x.fillRect(30+i*3,23,2,8);x.fillStyle='#f2c230';x.fillRect(30+i*3,23,2,7)}}
  for(let i=0;i<3;i++){x.globalAlpha=i<p.rk?1:.3;x.drawImage(ROCKET,8+i*19,36);x.globalAlpha=1}
- if(!s.bh){x.fillStyle='#000';x.fillRect(7,48,72,7);x.fillStyle=s.call>=CMIN?(Math.floor(s.t*4)%2?'#5be0a0':'#d8ff8a'):'#2c6b5a';x.fillRect(8,49,70*s.call,5);x.fillStyle='#000';CALLS.forEach(k=>{if(k.k<1)x.fillRect(8+R(70*k.k),49,1,5)});
- txt(s.indoor?'NO SIGNAL':s.call>=CMIN?(touch?'CALL-IN!':'Q CALL-IN'):'CALL-IN',84,48,s.call>=CMIN?'#5be0a0':'#8a8f9c')}
+ x.fillStyle='#000';x.fillRect(7,48,72,7);x.fillStyle=s.call>=CMIN?(Math.floor(s.t*4)%2?'#5be0a0':'#d8ff8a'):'#2c6b5a';x.fillRect(8,49,70*s.call,5);x.fillStyle='#000';CALLS.forEach(k=>{if(k.k<1)x.fillRect(8+R(70*k.k),49,1,5)});
+ txt(s.indoor?'NO SIGNAL':s.call>=CMIN?(touch?'CALL-IN!':'Q CALL-IN'):'CALL-IN',84,48,s.call>=CMIN?'#5be0a0':'#8a8f9c');
  txt(String(score()),W-8,8,'#fff','right');txt(s.bh?'STAGE '+s.bh.st+'/'+BHC.st.length:s.indoor?PLANETS[s.pl].n+' · DIVERS '+(s.resc||0)+'/3':PLANETS[s.pl].n+' '+s.mission+'/3',W-8,20,'#ffcf3a','right');
  const b=s.boss;if(b&&!b.dead){x.fillStyle='#000';x.fillRect(158,8,164,9);x.fillStyle='#3a3d47';x.fillRect(160,10,160,5);x.fillStyle='#9dff3a';x.fillRect(160,10,160*Math.max(0,b.hp)/b.mx,5);txt(s.bot?'SIEGE TANK':'BIG BUG',W/2,20,'#9dff3a','center')}
  else if(s.hold){const hl=s.hold;x.fillStyle='#000';x.fillRect(158,8,164,9);x.fillStyle='#3a3d47';x.fillRect(160,10,160,5);x.fillStyle='#5be0a0';x.fillRect(160,10,160*(1-hl.t/hl.mx),5);txt('HOLD THE LINE  '+Math.ceil(hl.t),W/2,20,'#5be0a0','center')}
