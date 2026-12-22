@@ -4,7 +4,7 @@
 // S.bh holds it all; S.bh.ph: 'in' (side view, slow motion, zoom) -> 'run' (behind view) -> 'out' (side view, zoom back).
 // Behind-view space: X sideways (0 = middle lane), y height above ground, z distance ahead of the trooper (z = 0).
 // Add ?behind to the page address to meet the charge a few seconds into each mission.
-const BHC={T:15,sw:.55,hz:104,gy:238,d:130,lane:92,v:330,far:1150};
+const BHC={T:15,sw:.55,hz:104,gy:238,d:130,lane:92,v:225,far:1150};
 const bhAt=ml=>/[?&]behind\b/.test(location.search)?20:Math.round(ml*.42);
 // ---- sprites, drawn in code (placeholders for painted art): the trooper from behind, enemies from the front ----
 function bhDiver(ph,air){return bake(52,64,g=>{const st=Math.sin(ph*TAU),bob=air?0:Math.abs(st)*2;
@@ -57,20 +57,20 @@ function bhLeave(){const s=S,b=s.bh;bhClear();s.spd=b.spd0;s.sp=1.4;s.p.inv=Math
 function bhMove(d){const b=S.bh;if(!b||b.ph!=='run')return;const n=Math.max(-1,Math.min(1,b.ln+d));if(n!==b.ln){b.ln=n;tone(340,.06,'square',.02,460)}}
 function bhProp(z){const b=S.bh,sd=Math.random()<.5?-1:1,sp=Math.random()<.3;b.pr.push({z,X:sd*rnd(sp?250:185,620),k:sp?-1:Math.floor(rnd(0,S.bot?PROPB.length:3)),s:sp?rnd(1,2.2):rnd(1.4,2.6)})}
 function bhPart(X,y,z,n,c,sp=150,l=.5,s=4){for(let i=0;i<n;i++)S.bh.pt.push({X,y,z,vX:rnd(-sp,sp),vy:rnd(0,sp*1.5),vz:rnd(-sp,sp),l:l*rnd(.6,1.2),c,s})}
-const BHF={a:{hp:2,v:90,h:34,score:10},b:{hp:7,v:30,h:60,score:25},c:{hp:5,v:-140,h:62,score:30}};
+const BHF={a:{hp:2,v:55,h:34,score:10},b:{hp:7,v:20,h:60,score:25},c:{hp:5,v:-90,h:62,score:30}};
 function bhFoe(t,ln,z=BHC.far){const q=BHF[t];S.bh.foes.push({t,ln,X:ln*BHC.lane,z,hp:q.hp,v:q.v*rnd(.9,1.15),h:q.h,score:q.score,an:rnd(0,1),hit:0,cd:rnd(.6,1.2),zs:rnd(420,700)})}
-function bhWave(){const b=S.bh,n=b.n++,r=Math.random(),free=oneOf([-1,0,1]),oth=[-1,0,1].filter(l=>l!==free),z=BHC.far,ob=(k,l)=>b.ob.push({k,X:l*BHC.lane,z});
- if(b.t>BHC.T-5.2){b.wt=99;for(let i=0;i<4;i++)for(const l of[-1,0,1])if(i!==1||l!==free)bhFoe('a',l,z+i*110+rnd(-20,20));say('STAMPEDE!',2);S.shake=.4;boomS();return}
- b.wt=Math.max(.6,.95-.03*n-.03*S.lv);
- if(n===0){bhFoe('a',0);bhFoe('a',0,z+90)}
+function bhWave(){const b=S.bh,n=b.n++,r=Math.random(),free=oneOf([-1,0,1]),oth=[-1,0,1].filter(l=>l!==free),z=Math.min(BHC.far,500+n*170),ob=(k,l)=>b.ob.push({k,X:l*BHC.lane,z});
+ if(b.t>BHC.T-6.2){b.wt=99;for(let i=0;i<4;i++)for(const l of[-1,0,1])if(i!==1||l!==free)bhFoe('a',l,z+i*85+rnd(-20,20));say('STAMPEDE!',2);S.shake=.4;boomS();return}
+ b.wt=Math.max(.85,1.2-.03*n-.03*S.lv);
+ if(n===0){bhFoe('a',0,z);bhFoe('a',0,z+90)}
  else if(n===1){ob('rock',0);bhFoe('a',oneOf([-1,1]),z+60)}
  else if(n===2)for(const l of[-1,0,1])ob('acid',l);
  else if(n===5)b.ob.push({k:'pod',type:oneOf(['mg','fl','gl','sup']),X:free*BHC.lane,z});
- else if(r<.3){for(const l of oth){bhFoe('a',l);bhFoe('a',l,z+80)}}
- else if(r<.5){bhFoe('b',b.ln);bhFoe('a',oneOf([-1,0,1].filter(l=>l!==b.ln)),z+60)}
+ else if(r<.3){for(const l of oth){bhFoe('a',l,z);bhFoe('a',l,z+80)}}
+ else if(r<.5){bhFoe('b',b.ln,z);bhFoe('a',oneOf([-1,0,1].filter(l=>l!==b.ln)),z+60)}
  else if(r<.68){oth.forEach(l=>ob('rock',l));bhFoe('a',free,z+70)}
  else if(r<.82){for(const l of S.lv>1||r<.75?[-1,0,1]:oth)ob('acid',l)}
- else{bhFoe('c',free);for(const l of oth)bhFoe('a',l,z+50)}}
+ else{bhFoe('c',free,z);for(const l of oth)bhFoe('a',l,z+50)}}
 function bhShot(o){const b=S.bh;b.sh.push(Object.assign({X:b.X,y:b.y+34,z:20,pz:0,vz:1700,dm:1},o));b.fl=.05}
 function bhFire(){const p=S.p,b=S.bh;
  if(p.mg>0&&p.wk===2){for(let i=0;i<2;i++)bhShot({fl:1,vz:rnd(620,760),l:.5,dm:.5,vX:rnd(-50,50),hs:new Set()});p.cd=.05;if(Math.random()<.4)tone(rnd(90,140),.08,'sawtooth',.02,60)}
@@ -91,8 +91,8 @@ function bhUpdate(dt){const s=S,p=s.p,b=s.bh,t=dt;b.t+=t;
  if(b.ph==='out'){if(b.t<.7)return .35+.65*b.t/.7;s.bh=null;return 1}
  s.t+=t;bgUpdate(t);s.shake=Math.max(0,s.shake-t);if(s.msg&&(s.msg.t-=t)<=0)s.msg=null;if(s.cmbT>0&&(s.cmbT-=t)<=0)s.cmb=0;
  if(b.t>=BHC.T){bhLeave();return 0}
- const left=BHC.T-b.t,v=(BHC.v+8*Math.min(5,s.lv-1))*Math.min(1,.4+b.t),dz=v*t,LW=BHC.lane;b.fl-=t;
- b.yaw=b.t<.8?(1-b.t/.8)**2:left<.4?(1-left/.4)**2:0;b.bend=Math.sin(b.t*.6)*Math.min(1,b.t/3);b.hx+=b.bend*70*t;b.dist+=dz;b.an+=t*2.9;
+ const left=BHC.T-b.t,v=(BHC.v+6*Math.min(5,s.lv-1))*Math.min(1,.4+b.t),dz=v*t,LW=BHC.lane;b.fl-=t;
+ b.yaw=b.t<.8?(1-b.t/.8)**2:left<.4?(1-left/.4)**2:0;b.bend=Math.sin(b.t*.45)*Math.min(1,b.t/3);b.hx+=b.bend*50*t;b.dist+=dz;b.an+=t*2.3;
  // trooper
  b.X+=(b.ln*LW-b.X)*Math.min(1,t*13);b.cam=b.X*.55;jumpQ-=t;
  if(jumpQ>0&&(b.y<=0||b.dj)){const g=b.y<=0;b.vy=g?345:300;if(!g)b.dj=0;b.y=Math.max(b.y,.1);jumpQ=0;SFX.jump();bhPart(b.X,b.y,0,6,s.bot?'#5a5e6b':'#8a3e1a',70,.3,3)}
@@ -106,7 +106,7 @@ function bhUpdate(dt){const s=S,p=s.p,b=s.bh,t=dt;b.t+=t;
  for(const f of b.foes){f.hit-=t;f.an+=t*(f.t==='a'?4:2.4);f.z-=(v+f.v)*t;
   if(f.t==='a'&&!f.sw&&f.z<f.zs){f.sw=1;if(Math.random()<.4)f.ln=Math.max(-1,Math.min(1,f.ln+Math.sign(b.ln-f.ln)))}
   f.X+=Math.max(-150*t,Math.min(150*t,f.ln*LW-f.X));
-  if(f.t==='c'&&f.z<800&&f.z>170){f.cd-=t;if(f.cd<=0){f.cd=rnd(1.3,1.9);b.eb.push({X:f.X,y:26,z:f.z-10,v:200});s.bot?tone(880,.12,'square',.035,220):tone(180,.25,'triangle',.06,380)}}
+  if(f.t==='c'&&f.z<800&&f.z>170){f.cd-=t;if(f.cd<=0){f.cd=rnd(1.3,1.9);b.eb.push({X:f.X,y:26,z:f.z-10,v:135});s.bot?tone(880,.12,'square',.035,220):tone(180,.25,'triangle',.06,380)}}
   if(!f.done&&f.z<14&&f.z>-24&&Math.abs(f.X-b.X)<42){f.done=1;if(b.y>f.h*.5&&b.vy<0){bhHit(f,3);b.vy=310;b.dj=1;SFX.jump();s.sc+=5}else if(b.y<f.h){bhHurt();if(state!=='play')return 0;bhHit(f,3)}}}
  for(const e of b.eb){e.z-=(v+e.v)*t;if(!e.done&&e.z<10&&e.z>-20&&Math.abs(e.X-b.X)<38){if(b.y<30){e.done=e.dead=1;bhPart(e.X,26,4,12,s.bot?'#ff4040':'#9dff3a',130,.4,4);bhHurt();if(state!=='play')return 0}}}
  for(const o of b.sh){o.pz=o.z;o.z+=o.vz*t;o.X+=(o.vX||0)*t;if(o.l&&(o.l-=t)<=0||o.z>BHC.far-60){o.dead=1;continue}

@@ -127,17 +127,17 @@ dt{font-weight:700;color:#fff}dd{margin:0;color:var(--dim)}
 </dl></section>
 </div>
 <!-- game code: classic scripts sharing one global scope, run in this order (see CLAUDE.md) -->
-<script src="js/core.js?v=35"></script>
-<script src="js/art-units.js?v=35"></script>
-<script src="js/art-painted.js?v=35"></script>
-<script src="js/art-world.js?v=35"></script>
-<script src="js/art-robots.js?v=35"></script>
-<script src="js/audio.js?v=35"></script>
-<script src="js/behind.js?v=35"></script>
-<script src="js/game.js?v=35"></script>
-<script src="js/draw.js?v=35"></script>
-<script src="js/input.js?v=35"></script>
-<script async src="js/bugart-data.js?v=35"></script>
+<script src="js/core.js?v=36"></script>
+<script src="js/art-units.js?v=36"></script>
+<script src="js/art-painted.js?v=36"></script>
+<script src="js/art-world.js?v=36"></script>
+<script src="js/art-robots.js?v=36"></script>
+<script src="js/audio.js?v=36"></script>
+<script src="js/behind.js?v=36"></script>
+<script src="js/game.js?v=36"></script>
+<script src="js/draw.js?v=36"></script>
+<script src="js/input.js?v=36"></script>
+<script async src="js/bugart-data.js?v=36"></script>
 <script>// service worker (sw.js): once it's running, hand it the files this page loaded so it can save them for next time
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{
  const u=[location.href.split('#')[0],...[...document.scripts].map(s=>s.src),...[...document.querySelectorAll('link[rel=preload],link[rel=manifest],link[rel=icon],link[rel=apple-touch-icon]')].map(l=>l.href)];
