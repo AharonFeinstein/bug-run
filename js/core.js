@@ -1,6 +1,6 @@
 // Core: build tag, screen constants, canvas helpers, the pixel-art baker (bake) and hit-flash tint.
 // Part of Bug Run: plain classic script sharing globals with the other js/ files; load order is set in index.html.
-const BUILD='v36 · 2026-12-22'; // bumped automatically by .githooks/pre-commit
+const BUILD='v37 · 2026-12-22'; // bumped automatically by .githooks/pre-commit
 const W=480,H=270,G=232,PX=84;
 const cv=document.getElementById('c'),x=cv.getContext('2d');
 function mkc(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}

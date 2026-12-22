@@ -27,7 +27,7 @@ function reset(pi=sel,mission=1,c){const PL=PLANETS[pi],lv=mission+PL.tier,ml=90
 reset(0);
 function drop(){S.intro={ph:'fall',y:-70,t:0};tone(900,1,'sawtooth',.03,120)}
 // builds now (not mid-fight) the lazy sprite sets this planet uses that warm() hasn't reached yet
-function prep(PL){(PL.bot?['sc','tr','hv','dr']:['sw','cr','sp','br','fl','fd','BS']).forEach(k=>void RIG[k]);if(PL.bot)void TANK;if(!PL.indoor)['p',PL.bot?'c':'b',PL.bot?'gc':'gb'].forEach(k=>void BHA[k]);if(PL.indoor){void IND[PL.bot?'c':'b'];void PIL[PL.bot?'c':'b']}}
+function prep(PL){(PL.bot?['sc','tr','hv','dr']:['sw','cr','sp','br','fl','fd','BS']).forEach(k=>void RIG[k]);if(PL.bot)void TANK;if(!PL.indoor)['p',PL.bot?'c':'b',PL.bot?'gc':'gb',PL.bot?'tc':'tb'].forEach(k=>void BHA[k]);if(PL.indoor){void IND[PL.bot?'c':'b'];void PIL[PL.bot?'c':'b']}}
 function start(){if(touch&&!document.body.classList.contains('fs'))enterFS();prep(PLANETS[sel]);reset(sel);musRewind();state='play';drop()}
 function pick(i){sel=(i+PLANETS.length)%PLANETS.length;reset(sel)}
 function toTitle(){if(S.overT<.8)return;state='title';reset(sel)}
