@@ -136,17 +136,17 @@ body.bhv .cab .rp{grid-template-columns:1fr;grid-template-rows:minmax(44px,.6fr)
 </dl></section>
 </div>
 <!-- game code: classic scripts sharing one global scope, run in this order (see CLAUDE.md) -->
-<script src="js/core.js?v=39"></script>
-<script src="js/art-units.js?v=39"></script>
-<script src="js/art-painted.js?v=39"></script>
-<script src="js/art-world.js?v=39"></script>
-<script src="js/art-robots.js?v=39"></script>
-<script src="js/audio.js?v=39"></script>
-<script src="js/behind.js?v=39"></script>
-<script src="js/game.js?v=39"></script>
-<script src="js/draw.js?v=39"></script>
-<script src="js/input.js?v=39"></script>
-<script async src="js/bugart-data.js?v=39"></script>
+<script src="js/core.js?v=40"></script>
+<script src="js/art-units.js?v=40"></script>
+<script src="js/art-painted.js?v=40"></script>
+<script src="js/art-world.js?v=40"></script>
+<script src="js/art-robots.js?v=40"></script>
+<script src="js/audio.js?v=40"></script>
+<script src="js/behind.js?v=40"></script>
+<script src="js/game.js?v=40"></script>
+<script src="js/draw.js?v=40"></script>
+<script src="js/input.js?v=40"></script>
+<script async src="js/bugart-data.js?v=40"></script>
 <script>// service worker (sw.js): once it's running, hand it the files this page loaded so it can save them for next time
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{
  const u=[location.href.split('#')[0],...[...document.scripts].map(s=>s.src),...[...document.querySelectorAll('link[rel=preload],link[rel=manifest],link[rel=icon],link[rel=apple-touch-icon]')].map(l=>l.href)];

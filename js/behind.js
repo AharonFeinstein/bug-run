@@ -4,7 +4,7 @@
 // S.bh holds it all (null in every other level); start() calls bhEnter(), then update() and draw() hand over to bhUpdate / bhDraw.
 // Space: X sideways (0 = middle of the field, the trooper roams +-BHC.roam), y height above ground, z distance ahead (trooper at 0).
 const BHC={T:15,st:[0,2,1,3],hz:104,gy:238,d:130,roam:175,v:225,far:1150};
-const bhDir={L:0,R:0,s:0}; // left/right keys held, and the touch joystick's tilt -1..1 (set in input.js)
+const bhDir={L:0,R:0,s:0,hold:0}; // left/right keys held, and the touch joystick's tilt -1..1, kept for hold seconds after the thumb lifts so a tap doesn't stop the run (set in input.js)
 // ---- sprites, drawn in code (placeholders for painted art): the trooper from behind, enemies from the front ----
 function bhDiver(ph,air){return bake(52,64,g=>{const st=Math.sin(ph*TAU),bob=air?0:Math.abs(st)*2;
  const leg=s=>{const l=air?(s<0?.9:.35):Math.max(0,s*st),fx=26+s*(6+l),fy=59-l*15;ln(g,'#24262d',8,26+s*5,38-bob,26+s*(7+l*2),48-l*5);ln(g,'#14151a',7,26+s*(7+l*2),48-l*5,fx,fy-3);rc(g,'#f2c230',23+s*(7+l*2),46-l*5,6,2);
@@ -66,7 +66,7 @@ for(const[k,c,tr]of[['b',['#43200f','#3a1a10','#552816','#4c2512'],['#6a3018','#
  lazy(BHA,'t'+k,()=>{const q=mkc(400,256),g=q.getContext('2d');bhBlobs(g,400,150,tr,48,30,.22,21,230);bhBlobs(g,400,170,[c[1],tr[1],c[2]],7,4,.7,31,270);return q})}
 
 // ---- state ----
-function bhEnter(){const s=S;s.bh={st:0,X:0,tx:0,vx:0,fj:0,y:0,vy:0,g:1,dj:1,fp:0,fl:0,ch:0,eg:null,or:null,md:null,mw:0,dist:0,cam:0,hx:0,an:0,sh:[]};s.spd=0;s.p.blk=false;bhStage();say(touch?'STICK TO MOVE, TAP TO JUMP!':'MOVE WITH THE LEFT / RIGHT ARROWS!',3)}
+function bhEnter(){const s=S;s.bh={st:0,X:0,tx:0,vx:0,fj:0,y:0,vy:0,g:1,cy:0,dj:1,fp:0,fl:0,ch:0,eg:null,or:null,md:null,mw:0,dist:0,cam:0,hx:0,an:0,sh:[]};s.spd=0;s.p.blk=false;bhStage();say(touch?'STICK TO MOVE, TAP TO JUMP!':'MOVE WITH THE LEFT / RIGHT ARROWS!',3)}
 // sets up the next stage: that planet's look, an empty field with scenery, a fresh wave script
 function bhStage(){const s=S,b=s.bh,P=PLANETS[BHC.st[b.st++]];s.bot=P.bot;s.zone=P.zone;s.tz=[0,1,2].map(i=>i===P.zone?1:0);s.fx=[];s.lv=b.st;
  Object.assign(b,{t:0,yaw:1,bend:0,wt:.5,n:0,prT:0,hits:0,plT:b.st===1?1.6:.5,pn:0,pl:[],bm:[],foes:[],ob:[],eb:[],sh:[],pr:[],pt:[]});for(let z=40;z<BHC.far;z+=45)bhProp(z)}
@@ -139,14 +139,14 @@ function bhUpdate(t){const s=S,p=s.p,b=s.bh;b.t+=t;s.pt=[];
  const left=BHC.T-b.t,v=(BHC.v+6*Math.min(5,s.lv-1))*Math.min(1,.4+b.t),dz=v*t,RM=BHC.roam;b.fl-=t;
  b.yaw=b.t<.8?(1-b.t/.8)**2:left<.4&&b.st<BHC.st.length?(1-left/.4)**2:0;b.bend=Math.sin(b.t*.45)*Math.min(1,b.t/3);b.hx+=b.bend*16*t;b.dist+=dz;s.d+=dz/20;b.an+=t*2.3;
  // trooper
- const d=bhDir.s||bhDir.R-bhDir.L;b.fj-=t;if(d){b.vx+=(d*270-b.vx)*Math.min(1,t*14);b.tx=b.X+b.vx*.05}else b.vx=Math.max(-560,Math.min(560,(b.tx-b.X)*14));
+ if(bhDir.hold>0&&(bhDir.hold-=t)<=0)bhDir.s=0;const d=bhDir.s||bhDir.R-bhDir.L;b.fj-=t;if(d){b.vx+=(d*270-b.vx)*Math.min(1,t*14);b.tx=b.X+b.vx*.05}else b.vx=Math.max(-560,Math.min(560,(b.tx-b.X)*14));
  b.X=Math.max(-RM,Math.min(RM,b.X+b.vx*t));b.tx=Math.max(-RM,Math.min(RM,b.tx));b.cam+=(b.X*.72-b.cam)*Math.min(1,t*9);jumpQ-=t;
  for(const q of b.pl)q.z-=dz;
  // running into the side of a ledge: slide round it to the nearer open side
- for(const q of b.pl)if(b.y<q.h-13&&q.z<(b.g?34:4)&&q.z+q.L>-6&&Math.abs(b.X-q.X)<q.w+16){const L=q.X-q.w-18,Rt=q.X+q.w+18,to=L<-RM?Rt:Rt>RM?L:b.X<q.X?L:Rt;b.X+=Math.sign(to-b.X)*Math.min(430*t,Math.abs(to-b.X));b.tx=b.X;b.vx=0;if(Math.random()<.4)bhPart(b.X,8,6,1,'#c9ccd3',70,.3,3)}
- const dust=s.bot?'#5a5e6b':'#8a3e1a',fl=bhGy(b.X,0,b.y+13);b.fl0=fl;b.fp-=t;
- if(jumpQ>0){if(b.g){b.vy=345;b.g=0;jumpQ=0;SFX.jump();bhPart(b.X,b.y,0,6,dust,70,.3,3)}else if(b.dj&&!p.mech){b.vy=300;b.dj=0;jumpQ=0;b.fp=.36;tone(420,.12,'square',.03,800);bhPart(b.X,b.y+4,0,12,'#c9ccd3',100,.3,4)}}
- if(b.g){if(fl<b.y-1){b.g=0;b.vy=0}else b.y=fl}
+ for(const q of b.pl)if(b.y<q.h-22&&q.z<(b.g?12:0)&&q.z+q.L>-6&&Math.abs(b.X-q.X)<q.w+16){const L=q.X-q.w-18,Rt=q.X+q.w+18,to=L<-RM?Rt:Rt>RM?L:b.X<q.X?L:Rt;b.X+=Math.sign(to-b.X)*Math.min(430*t,Math.abs(to-b.X));b.tx=b.X;b.vx=0;if(Math.random()<.4)bhPart(b.X,8,6,1,'#c9ccd3',70,.3,3)}
+ const dust=s.bot?'#5a5e6b':'#8a3e1a',fl=bhGy(b.X,0,b.y+22);b.fl0=fl;b.fp-=t;b.cy-=t;
+ if(jumpQ>0){if(b.g||b.cy>0){b.vy=365;b.g=0;b.cy=0;jumpQ=0;SFX.jump();bhPart(b.X,b.y,0,6,dust,70,.3,3)}else if(b.dj&&!p.mech){b.vy=300;b.dj=0;jumpQ=0;b.fp=.36;tone(420,.12,'square',.03,800);bhPart(b.X,b.y+4,0,12,'#c9ccd3',100,.3,4)}}
+ if(b.g){if(fl<b.y-1){b.g=0;b.vy=0;b.cy=.13}else b.y=fl}
  if(!b.g){b.vy-=(b.vy>0&&!jumpHeld&&!(b.fj>0)?2200:920)*t;b.y+=b.vy*t;if(b.vy<=0&&b.y<=fl){b.y=fl;b.vy=0;b.g=1;b.dj=1;b.fp=0;bhPart(b.X,fl,0,6,dust,80,.3,3);if(p.mech)s.shake=Math.max(s.shake,.12)}}
  b.ch+=((b.g?b.y:Math.min(b.y,b.ch/.6))*.6-b.ch)*Math.min(1,t*5);bhCalls(t,v);if(state!=='play')return;
  b.plT-=t;if(b.plT<=0&&left>4)bhLedge();

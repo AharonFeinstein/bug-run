@@ -44,15 +44,19 @@ cv.addEventListener('pointerup',cup);cv.addEventListener('pointercancel',cup);
 // in the air for the double jump), and so does a second finger while the first one steers.
 const pad=document.getElementById('pad'),ring=document.getElementById('ring'),nub=document.getElementById('nub'),STR=34;let stk=null,padOn=false;
 function stkDraw(dx,dy){const m=Math.max(1,Math.hypot(dx,dy)/STR);nub.style.transform=`translate(${dx/m}px,${dy/m}px)`;if(stk){ring.style.left=stk.ox+'px';ring.style.top=stk.oy+'px'}}
-function stkTap(){if(S.bh&&!S.code&&state==='play'){jumpQ=.12;S.bh.fj=.4}}
-function stkStart(e){if(stk){stkTap();return}stk={id:e.pointerId,ox:e.clientX,oy:e.clientY,x0:e.clientX,y0:e.clientY,t0:e.timeStamp,tap:!S.code};ring.classList.add('act');stkDraw(0,0)}
-function stkMove(e){if(!stk||e.pointerId!==stk.id)return;const X=e.clientX,Y=e.clientY;if(Math.hypot(X-stk.x0,Y-stk.y0)>10)stk.tap=false;
+// Lifting the thumb and pressing again within .3 s jumps at once, on the press, and carries on steering from the same base;
+// after a longer gap a press may just be the start of steering, so there a tap counts when it's let go.
+let stkL=null; // the last lift: {t, ox, oy}
+function stkTap(){if(S.bh&&!S.code&&state==='play'){jumpQ=.2;S.bh.fj=.4}}
+function stkStart(e){if(stk){stkTap();return}const X=e.clientX,Y=e.clientY,L=stkL&&!S.code&&e.timeStamp-stkL.t<300&&Math.hypot(X-stkL.ox,Y-stkL.oy)<90?stkL:null;
+ stk={id:e.pointerId,ox:L?L.ox:X,oy:L?L.oy:Y,x0:X,y0:Y,t0:e.timeStamp,tap:!L&&!S.code};bhDir.hold=0;ring.classList.add('act');if(L)stkTap();stkMove(e)}
+function stkMove(e){if(!stk||e.pointerId!==stk.id)return;const X=e.clientX,Y=e.clientY;if(Math.hypot(X-stk.x0,Y-stk.y0)>22)stk.tap=false;
  if(S.code){// typing a call-in code: each swipe is one arrow
   if(stk.c!==S.code){stk.c=S.code;stk.cx=X;stk.cy=Y}bhDir.s=0;const dx=X-stk.cx,dy=Y-stk.cy;if(Math.hypot(dx,dy)>26){dir(Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'D':'U'));stk.cx=X;stk.cy=Y}stk.ox=X;stk.oy=Y;stkDraw(0,0);return}
  stk.ox=Math.max(X-STR,Math.min(X+STR,stk.ox)); // the base trails a thumb that slides past the rim, so turning back answers at once
  const s=(X-stk.ox)/STR;bhDir.s=Math.abs(s)<.18?0:s;
  stkDraw(X-stk.ox,Y-stk.oy)}
-function stkEnd(e){if(e&&(!stk||e.pointerId!==stk.id))return;if(e&&e.type==='pointerup'&&stk.tap&&e.timeStamp-stk.t0<250)stkTap();stk=null;bhDir.s=0;ring.classList.remove('act');ring.style.left=ring.style.top='';nub.style.transform=''}
+function stkEnd(e){if(e&&(!stk||e.pointerId!==stk.id))return;const up=e&&e.type==='pointerup'&&!S.code;if(up&&stk.tap&&e.timeStamp-stk.t0<350)stkTap();stkL=up?{t:e.timeStamp,ox:stk.ox,oy:stk.oy}:null;stk=null;if(up)bhDir.hold=.14;else bhDir.s=0;ring.classList.remove('act');ring.style.left=ring.style.top='';nub.style.transform=''}
 pad.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='pause'){state='play';return}try{pad.setPointerCapture(e.pointerId)}catch(_){}stkStart(e)});
 for(const q of[pad,cv]){q.addEventListener('pointermove',stkMove);q.addEventListener('pointerup',stkEnd);q.addEventListener('pointercancel',stkEnd)}
 // called every frame: swaps the two sets of controls when the level starts and ends
